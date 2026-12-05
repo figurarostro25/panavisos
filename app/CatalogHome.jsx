@@ -1441,31 +1441,7 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
     <header className={`topbar marketplace-topbar ${section === "home" ? "home-topbar" : ""} ${menuOpen ? "menu-open" : ""} ${accountOpen ? "account-open" : ""} ${scrolled ? "is-scrolled" : ""}`}>
       <div className="topbar-inner">
         <Link className="brand" href="/">
-          <span className="brand-christmas-logo">
-            <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
-            <svg className="seasonal-logo-hat" viewBox="0 0 72 58" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="panavisos-hat-red" x1="0" y1="0" x2="1" y2="1">
-                  <stop stopColor="#ff7078" />
-                  <stop offset=".5" stopColor="#d83f4b" />
-                  <stop offset="1" stopColor="#9f2637" />
-                </linearGradient>
-                <linearGradient id="panavisos-hat-fur" x1="0" y1="0" x2="0" y2="1">
-                  <stop stopColor="#ffffff" />
-                  <stop offset=".65" stopColor="#f3f7fa" />
-                  <stop offset="1" stopColor="#c6d2dc" />
-                </linearGradient>
-              </defs>
-              <path d="M3 39C11 23 26 8 43 4c9-2 14 5 14 20-17 2-37 8-54 18Z" fill="url(#panavisos-hat-red)" stroke="#9f2637" strokeOpacity=".4" strokeWidth="1" />
-              <path d="M3 34c14-8 33-13 50-12 8 0 12 6 9 12-2 4-5 6-10 6-15 2-31 8-43 15-5 3-11 1-13-4-2-5 1-12 7-17Z" fill="url(#panavisos-hat-fur)" stroke="#ffffff" strokeWidth="1.3" />
-              <path d="M9 36c14-7 29-11 41-11" fill="none" stroke="#ffffff" strokeOpacity=".92" strokeWidth="2.4" />
-              <circle cx="8" cy="49" r="8" fill="url(#panavisos-hat-fur)" stroke="#e2e8f0" strokeWidth="1" />
-              <circle cx="5" cy="46" r="2.4" fill="#ffffff" opacity=".95" />
-              <circle cx="11" cy="49" r="2" fill="#ffffff" opacity=".7" />
-              <circle cx="7" cy="53" r="1.8" fill="#d7e0e8" opacity=".72" />
-              <path d="M14 19c8-8 17-12 25-13" fill="none" stroke="#ffffff" strokeOpacity=".24" strokeWidth="2.2" />
-            </svg>
-          </span>
+          <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
         </Link>
         <nav className="main-menu" aria-label="Categorías principales">
           <Link className={section === "properties" ? "active" : ""} href="/propiedades">
