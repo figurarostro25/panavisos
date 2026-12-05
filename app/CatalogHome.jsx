@@ -1441,7 +1441,28 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
     <header className={`topbar marketplace-topbar ${section === "home" ? "home-topbar" : ""} ${menuOpen ? "menu-open" : ""} ${accountOpen ? "account-open" : ""} ${scrolled ? "is-scrolled" : ""}`}>
       <div className="topbar-inner">
         <Link className="brand" href="/">
-          <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
+          <span className="brand-christmas-logo">
+            <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
+            <svg className="seasonal-logo-hat" viewBox="0 0 72 58" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="panavisos-hat-red" x1="0" y1="0" x2="1" y2="1">
+                  <stop stopColor="#ff7078" />
+                  <stop offset=".5" stopColor="#d83f4b" />
+                  <stop offset="1" stopColor="#9f2637" />
+                </linearGradient>
+                <linearGradient id="panavisos-hat-fur" x1="0" y1="0" x2="0" y2="1">
+                  <stop stopColor="#ffffff" />
+                  <stop offset=".65" stopColor="#f3f7fa" />
+                  <stop offset="1" stopColor="#c6d2dc" />
+                </linearGradient>
+              </defs>
+              <path d="M8 39C13 23 26 8 43 4c8-2 13 5 14 24-17 1-33 6-48 13Z" fill="url(#panavisos-hat-red)" />
+              <path d="M8 35c14-7 32-11 48-10 8 1 10 9 3 14-16 0-34 5-48 12-8 1-11-9-3-16Z" fill="url(#panavisos-hat-fur)" stroke="#ffffff" strokeWidth="1" />
+              <path d="M14 37c14-6 28-9 39-9" fill="none" stroke="#ffffff" strokeOpacity=".85" strokeWidth="2.5" />
+              <circle cx="59" cy="6" r="8" fill="url(#panavisos-hat-fur)" stroke="#e2e8f0" strokeWidth="1" />
+              <circle cx="56" cy="3" r="2.5" fill="#ffffff" opacity=".95" />
+            </svg>
+          </span>
         </Link>
         <nav className="main-menu" aria-label="Categorías principales">
           <Link className={section === "properties" ? "active" : ""} href="/propiedades">
