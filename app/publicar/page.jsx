@@ -47,7 +47,7 @@ const emptyForm = {
   facebook_url: "",
   video_url: "",
   expires_at: defaultExpiresAt(),
-  featured: true,
+  featured: false,
   responsibility_accepted: false,
   public_contact_consent: false,
   images: []
@@ -836,21 +836,6 @@ export default function PublicarPage() {
               <div className="review-card">
               <h2>{editingId ? "Enviar cambios" : "Publicar en PanAvisos"}</h2>
               <p className="muted">Tu anuncio se publicará de inmediato. No se borra lo que llenaste si vuelves atrás.</p>
-                {!editingId ? (
-                  <label className="founder-feature-check">
-                    <input
-                      type="checkbox"
-                      checked={form.featured}
-                      onChange={(event) => setForm({ ...form, featured: event.target.checked })}
-                    />
-                    <span>
-                      <strong>Destacado fundador gratis</strong>
-                      <small>
-                        Solicita resaltado de cortesía para esta fase inicial. Aplica para las primeras 100 cuentas y puede ajustarse si el equipo detecta abuso o contenido duplicado.
-                      </small>
-                    </span>
-                  </label>
-                ) : null}
                 <label className="responsibility-check">
                   <input
                     type="checkbox"

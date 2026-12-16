@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" role="img" aria-labelledby="title description">
+  <title id="title">PanAvisos</title>
+  <desc id="description">Logo juvenil y profesional de PanAvisos con burbuja PA</desc>
+  <g transform="translate(8 18)">
+    <rect x="0" y="0" width="142" height="120" rx="30" fill="#12313F"/>
+    <path fill="#12313F" d="M48 114h40l-27 29c-5 5-13 2-13-6v-23Z"/>
+    <circle cx="115" cy="29" r="14" fill="#D7B45A"/>
+    <path fill="#FFFFFF" d="M28 88V31h34c18 0 30 10 30 26 0 17-12 27-31 27H48v4H28Zm20-39v19h12c8 0 12-4 12-10s-4-9-12-9H48Z"/>
+    <path fill="#FFFFFF" d="M77 88 103 31h20l25 57h-22l-4-10h-20l-4 10H77Zm31-25h8l-4-12-4 12Z"/>
+    <path fill="#2DB8A8" d="M28 101h88c8 0 14 6 14 14v3H42c-8 0-14-6-14-14v-3Z"/>
+  </g>
+  <text x="178" y="105" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="900" letter-spacing="-1">
+    <tspan fill="#F2F4F7">Pan</tspan><tspan fill="#62D2CE">Avisos</tspan>
+  </text>
+  <path fill="none" stroke="#D7B45A" stroke-width="7" stroke-linecap="round" d="M505 124c42 10 88 4 130-18"/>
+  <circle cx="652" cy="100" r="6" fill="#D7B45A"/>
+</svg>

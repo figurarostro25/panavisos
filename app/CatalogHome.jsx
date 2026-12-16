@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import ServiceCarousel from "./ServiceCarousel";
+import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib/catalogPresentation.mjs";
 import ListingSocialLinks from "@/app/ListingSocialLinks";
 import { listingPriceLabel, money, provinces, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
@@ -201,6 +203,14 @@ const demoOverflowBanners = [
 export function CatalogHome({ section = "home", initialListingGroup = "", initialCategorySlug }) {
   const [data, setData] = useState({ categories: [], listings: [], banners: [] });
   const [selected, setSelected] = useState(null);
+  const [clockNow, setClockNow] = useState(null);
+  const [sortOrder, setSortOrder] = useState("recent");
+  useEffect(() => {
+    const update = () => setClockNow(Date.now());
+    update();
+    const timer = window.setInterval(update, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [profile, setProfile] = useState(null);
   const [inquiryCount, setInquiryCount] = useState(0);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -526,10 +536,11 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     });
   }, [catalogListings, filters, listingGroup, marketplaceListings, propertyListings, searchArea, section, serviceListings]);
 
-  const featured = listings.filter((listing) => listing.featured);
-  const featuredListingIds = new Set(featured.map((listing) => listing.id));
-  const latestListings = listings.filter((listing) => !featuredListingIds.has(listing.id));
-  const orderedListings = [...featured, ...latestListings];
+  const orderedListings = [...listings].sort((a,b) => {
+    if (sortOrder === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
+    if (sortOrder === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
+    return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0);
+  });
   const activeFilterCount = Object.values(filters).filter(Boolean).length + (searchArea ? 1 : 0);
   const sortedBanners = useMemo(
     () =>
@@ -545,7 +556,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     .slice(0, 5);
   const heroBanners = [
     ...realHeroBanners.filter((banner) => banner.image_url),
-    ...demoHeroBanners
+    ...demoHeroBanners.filter((banner) => banner.id !== "demo-banner-founders")
   ].slice(0, 5);
   const feedBanners = sortedBanners.filter((banner) =>
     ["feed", "inline", "intermedio", "entre-anuncios"].includes(bannerPlacement(banner))
@@ -560,7 +571,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   const realOverflowBanners = sortedBanners
     .filter((banner) => ["rail", "secondary", "secundario"].includes(bannerPlacement(banner)))
     .slice(0, 8);
-  const overflowBanners = realOverflowBanners.length ? realOverflowBanners : demoOverflowBanners;
+  const overflowBanners = realOverflowBanners;
   const activeHeroBanner = heroBanners[activeBanner % Math.max(heroBanners.length, 1)];
   const categoryImages = useMemo(() => {
     const images = new Map();
@@ -647,7 +658,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           <h1>Encuentra y anuncia en Panamá</h1>
         </section>
 
-        <HomeQuickCategories section={section} listingGroup={listingGroup} />
+        {section === "home" ? <ServiceCarousel /> : <HomeQuickCategories section={section} listingGroup={listingGroup} />}
 
         <section className="home-band universal-search-band">
           <form className="universal-search" onSubmit={submitHeroSearch}>
@@ -728,11 +739,12 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           />
         ) : null}
 
-        {inlineBanners.length ? <SponsoredBreak banners={inlineBanners} /> : null}
+        {section !== "home" && inlineBanners.length ? <SponsoredBreak banners={inlineBanners} /> : null}
 
-        {section === "home" ? <PublishingBenefits /> : null}
+
 
         <section className="market-layout home-band" id="anuncios">
+          {section !== "home" ? (
           <aside className={`market-filters ${mobileFiltersOpen ? "open" : ""}`}>
             <div className="filter-head">
               <h2>Filtrar anuncios</h2>
@@ -808,6 +820,8 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
               </label>
             </div>
           </aside>
+          ) : null}
+
 
           <section className="market-results">
             <div className="toolbar">
@@ -834,7 +848,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                   Filtros{activeFilterCount ? ` (${activeFilterCount})` : ""}
                 </button>
                 <div className="facts">
-                  <span className="fact">Recientes</span>
+                  <label className="catalog-sort"><span className="sr-only">Ordenar anuncios</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recent">Recientes</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select></label>
                   <span className="fact">Contacto directo</span>
                 </div>
               </div>
@@ -869,7 +883,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                 ) : (
                   <div className="grid listing-feed-grid">
                     {orderedListings.map((listing) => (
-                      <ListingCard key={listing.id} listing={listing} onSelect={setSelected} />
+                      <ListingCard key={listing.id} listing={listing} onSelect={setSelected} now={clockNow} />
                     ))}
                   </div>
                 )}
@@ -2105,8 +2119,8 @@ function SiteFooter() {
         <nav>
           <strong>Tu cuenta</strong>
           <Link href="/publicar">Publicar anuncio</Link>
-          <a href="/#por-que-publicar">Por qué publicar</a>
-          <Link href="/planes">Planes y destacados</Link>
+          <Link href="/yo-busco">Publicar lo que busco</Link>
+
           <Link href="/cuenta?tab=anuncios">Mis anuncios</Link>
         </nav>
         <nav>
@@ -2133,60 +2147,29 @@ function SiteFooter() {
   );
 }
 
-function ListingCard({ listing, onSelect }) {
-  const images = [...(listing.images || [])].sort((a, b) => a.position - b.position);
-  const image = optimizeImageUrl(images[0]?.url, 320);
+function ListingCard({ listing, onSelect, now }) {
+  const images = [...(listing.images || [])].sort((a,b) => a.position - b.position);
+  const image = optimizeImageUrl(images[0]?.url, 640);
   const isPlaceholder = Boolean(listing.is_placeholder);
-  const showRealEstateFacts = listing.category?.slug === "bienes-raices";
   const closed = closedStatus(listing.status, listing.operation);
-  const normalizedTitle = (listing.title || "").replace(/\s+/g, " ").trim();
-  const titlePreview =
-    normalizedTitle.length > 72
-      ? `${normalizedTitle.slice(0, 69).trimEnd()}…`
-      : normalizedTitle;
-  const normalizedDescription = (listing.description || "").replace(/\s+/g, " ").trim();
-  const descriptionPreview =
-    normalizedDescription.length > 120
-      ? `${normalizedDescription.slice(0, 117).trimEnd()}…`
-      : normalizedDescription;
-
+  const title = (listing.title || "").replace(/\s+/g, " ").trim();
+  const location = [listing.district, listing.province].filter(Boolean).join(", ");
   return (
-    <article className={`card marketplace-card ${isPlaceholder ? "placeholder-card" : ""}`}>
-      <button className="card-image-button" type="button" onClick={() => onSelect(listing)}>
-        {image ? (
-          <img className="card-image" src={image} alt={listing.title} width="640" height="640" loading="lazy" decoding="async" />
-        ) : (
-          <div className={`card-image empty-image ${listing.operation === "Busco" ? "search-card-image" : ""}`}>{isPlaceholder ? "Disponible" : listing.operation === "Busco" ? "BUSCO" : "A"}</div>
-        )}
-        {closed ? <span className={`small-status-ribbon ${listing.status}`}>{closed.short}</span> : null}
+    <article className={"card marketplace-card " + (isPlaceholder ? "placeholder-card" : "")}>
+      <button className="card-image-button" type="button" onClick={() => onSelect(listing)} aria-label={"Ver " + title}>
+        {image ? <img className="card-image" src={image} alt={title} width="640" height="640" loading="lazy" decoding="async" />
+          : <div className={"card-image empty-image " + (listing.operation === "Busco" ? "search-card-image" : "")}>{isPlaceholder ? "Disponible" : listing.operation === "Busco" ? "BUSCO" : "PA"}</div>}
+        {!isPlaceholder && isRecentListing(listing.created_at, now) ? <span className="listing-recency">Reciente</span> : null}
+        {closed ? <span className={"small-status-ribbon " + listing.status}>{closed.short}</span> : null}
         {images.length > 1 ? <span className="image-count">{images.length} fotos</span> : null}
       </button>
       <div className="card-body">
-        {listing.operation === "Busco" ? <span className="fresh-badge search-listing-badge">Yo busco</span> : null}
-        {isPlaceholder ? <span className="fresh-badge">{listing.placeholder_badge || "Espacio disponible"}</span> : null}
-        {!isPlaceholder && listing.featured ? <span className="fresh-badge">Resaltado</span> : null}
-        <PriceBlock listing={listing} />
-        <button
-          className="listing-title-button"
-          type="button"
-          aria-label={listing.title}
-          onClick={() => onSelect(listing)}
-        >
-          {titlePreview}
-        </button>
-        <span className="card-location">
-          {listing.district}, {listing.province}
-        </span>
-        {listing.description ? (
-          <span className="card-description">{descriptionPreview}</span>
-        ) : null}
-        {showRealEstateFacts ? (
-          <div className="facts compact-facts">
-            {Number(listing.bedrooms) > 0 ? <span className="fact">{listing.bedrooms} rec.</span> : null}
-            {Number(listing.bathrooms) > 0 ? <span className="fact">{listing.bathrooms} baños</span> : null}
-            {Number(listing.area_m2) > 0 ? <span className="fact">{listing.area_m2} m2</span> : null}
-          </div>
-        ) : null}
+        <div className="listing-meta-row">
+          <span className="listing-condition" title={listingConditionLabel(listing)}>{listingConditionLabel(listing)}</span>
+          <span className="listing-card-price">{listing.operation === "Busco" ? listingPriceLabel(listing) : catalogPriceLabel(listing)}</span>
+        </div>
+        <button className="listing-title-button" type="button" title={title} aria-label={title} onClick={() => onSelect(listing)}>{title}</button>
+        <span className="card-location" title={location}><span aria-hidden="true">⌖</span> {location || "Panamá"}</span>
       </div>
     </article>
   );

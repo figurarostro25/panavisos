@@ -48,7 +48,7 @@ html[data-season="patria"] .marketplace-topbar {
     radial-gradient(2.5px 2.5px at 152px 125px, rgba(255,255,255,.72) 55%, transparent 74%),
     radial-gradient(1px 1px at 94px 185px, rgba(218,247,255,.86) 55%, transparent 74%);
   background-size: 175px 240px;
-  animation: panavisos-snowfall 25s linear infinite reverse;
+  animation: panavisos-snowfall 25s linear infinite;
 }
 
 @keyframes panavisos-snowfall {
@@ -113,14 +113,6 @@ html[data-season="patria"] .marketplace-topbar {
     box-shadow: 0 10px 24px rgba(6, 56, 77, 0.18) !important;
   }
 
-  html[data-season="navidad"] .marketplace-topbar,
-  html[data-season="navidad"] .home-topbar {
-    background:
-      radial-gradient(circle at 12% 18%, rgba(255, 201, 40, 0.25), transparent 20%),
-      linear-gradient(118deg, #06384d, #0a5a78 72%, #117f8d) !important;
-    box-shadow: 0 10px 24px rgba(6, 56, 77, 0.18) !important;
-  }
-
   .seasonal-icon {
     width: 25px;
     height: 25px;
@@ -135,6 +127,12 @@ html[data-season="patria"] .marketplace-topbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .seasonal-decor-christmas::before,
+  .seasonal-decor-christmas::after,
+  .seasonal-snow-dot {
+    display: none;
+    animation: none;
+  }
   .seasonal-icon {
     top: 18%;
     opacity: 0.24;
@@ -146,4 +144,23 @@ html[data-season="patria"] .marketplace-topbar {
   .seasonal-icon-4 { top: 28%; }
   .seasonal-icon-5 { top: 48%; }
   .seasonal-icon-6 { top: 68%; }
+}
+
+.seasonal-snow-dot {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.72);
+  box-shadow: 0 0 2px rgba(49,81,99,.32);
+  opacity: 0;
+  animation: panavisos-gentle-snow linear infinite;
+  pointer-events: none;
+}
+@keyframes panavisos-gentle-snow {
+  0% { transform: translate3d(0,-12px,0); opacity: 0; }
+  8%, 85% { opacity: .65; }
+  100% { transform: translate3d(var(--snow-drift),102vh,0); opacity: 0; }
+}
+@media (max-width: 760px) {
+  .seasonal-snow-dot:nth-child(n+17) { display: none; }
 }
