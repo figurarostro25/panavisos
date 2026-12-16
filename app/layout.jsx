@@ -3,6 +3,8 @@ import { getSiteUrl } from "@/lib/site";
 import SeasonalDecor from "./SeasonalDecor";
 import "./seasonal.css";
 import "./contact-links.css";
+import "./catalog-refresh.css";
+import AppearanceClock from "./AppearanceClock";
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -21,8 +23,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: "(function(){var h=Number(new Intl.DateTimeFormat('en',{timeZone:'America/Panama',hour:'numeric',hourCycle:'h23'}).format(new Date()));document.documentElement.dataset.theme=h>=17||h<6?'dark':'light';})()" }} />
+        <AppearanceClock />
         <SeasonalDecor />
         {children}
       </body>

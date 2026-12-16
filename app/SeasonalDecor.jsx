@@ -99,6 +99,20 @@ export default function SeasonalDecor() {
 
   return (
     <div className="seasonal-decor seasonal-decor-christmas" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, index) => (
+        <span
+          key={`snow-${index}`}
+          className="seasonal-snow-dot"
+          style={{
+            left: `${(index * 37) % 100}%`,
+            width: `${2 + index % 3}px`,
+            height: `${2 + index % 3}px`,
+            animationDuration: `${14 + index % 13}s`,
+            animationDelay: `${-((index * 7) % 26)}s`,
+            "--snow-drift": `${(index % 2 ? 1 : -1) * (12 + index % 27)}px`
+          }}
+        />
+      ))}
       {christmasIcons.map((icon, index) => (
         <span className={`seasonal-icon seasonal-icon-${index + 1} seasonal-icon-${icon.name}`} key={icon.name}>
           <svg viewBox="0 0 48 48" focusable="false">
