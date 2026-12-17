@@ -37,6 +37,27 @@ body { background: var(--catalog-bg); color: var(--catalog-ink); }
 .service-carousel::-webkit-scrollbar { display: none; }
 .home-market-home .universal-search :is(input,select) { font-weight: 450; }
 .mobile-discovery-actions { display: none; }
+
+/* Seasonal homepage banner and the wider desktop rhythm approved for the
+   marketplace refresh. The banner stays hidden outside December through the
+   data attribute managed by SeasonalDecor. */
+.christmas-announcement { display: none; width: 100%; min-height: 62px; color: #fff7df; background: #064638; border-bottom: 1px solid #b99443; overflow: hidden; }
+html[data-season='navidad'] .christmas-announcement { display: block; }
+.christmas-announcement-inner { position: relative; display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 62px; padding: 10px 20px; background: radial-gradient(circle at 12% 20%, rgba(255,255,255,.12) 0 1px, transparent 2px), radial-gradient(circle at 82% 70%, rgba(255,255,255,.13) 0 1px, transparent 2px), linear-gradient(90deg, rgba(2,37,31,.32), transparent 48%, rgba(2,37,31,.32)); }
+.christmas-announcement-inner::before,
+.christmas-announcement-inner::after { position: absolute; top: 0; width: 140px; height: 100%; content: ''; opacity: .72; pointer-events: none; background: repeating-linear-gradient(135deg, transparent 0 15px, rgba(221,190,91,.75) 16px 18px, transparent 19px 31px); }
+.christmas-announcement-inner::before { left: -20px; transform: rotate(-9deg); }
+.christmas-announcement-inner::after { right: -20px; transform: scaleX(-1) rotate(-9deg); }
+.christmas-announcement-copy { position: relative; z-index: 1; font-size: clamp(1rem, 1.7vw, 1.45rem); font-weight: 750; letter-spacing: .01em; text-align: center; }
+.christmas-announcement-cta { position: relative; z-index: 1; display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 6px 16px; border: 1px solid #d5a82f; border-radius: 999px; color: #25282d; background: #ffd044; font-size: .82rem; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.christmas-announcement-cta:hover { background: #ffe17b; }
+
+@media (min-width: 1101px) {
+  .home-market-home .home-band { width: min(100%, 1480px); max-width: 1480px; }
+  .home-market-home .topbar-inner { width: min(100%, 1480px); max-width: 1480px; }
+  .home-market-home .service-tile { flex-basis: calc((100% - 60px) / 6); height: clamp(124px, 9vw, 142px); }
+  .home-market-home .service-carousel { gap: 12px; }
+}
 .marketplace-topbar .brand { position: relative; overflow: visible; flex-shrink: 0; }
 html[data-season='navidad'] .marketplace-topbar .brand::after { position: absolute; top: -9px; left: -2px; width: 34px; height: 30px; content: ''; background: url('/brand/santa-hat.svg') center / contain no-repeat; pointer-events: none; transform: rotate(-12deg); filter: drop-shadow(0 1px 1px #0002); }
 html[data-theme='dark'] { color-scheme: dark; --catalog-paper: #24282e; --catalog-bg: #181b20; --catalog-ink: #f0f2f5; --catalog-muted: #bcc3cd; --catalog-line: #3a414b; --ink: #f0f2f5; --navy: #f0f2f5; --muted: #bcc3cd; --paper: #24282e; --soft: #20242b; --line: #3a414b; --teal: #74cecf; --teal-dark: #dde8ed; --navy-soft: #262f38; }
@@ -66,6 +87,12 @@ html[data-theme='dark'] .promo-banner .secondary { background: #ffd044; border-c
   .service-tile { flex-basis: calc((100% - 36px) / 4.15); }
 }
 @media (max-width: 760px) {
+  .christmas-announcement { min-height: 44px; }
+  .christmas-announcement-inner { min-height: 44px; gap: 8px; padding: 6px 12px; }
+  .christmas-announcement-copy { max-width: 72%; font-size: .72rem; line-height: 1.15; }
+  .christmas-announcement-cta { min-height: 28px; padding: 4px 9px; font-size: .66rem; }
+  .christmas-announcement-inner::before,
+  .christmas-announcement-inner::after { width: 55px; opacity: .45; }
   .home-market-home .hero-banner-band { margin-top: 0; }
   .home-topbar.marketplace-topbar { min-height: 66px !important; height: auto !important; padding: 10px 14px !important; background: linear-gradient(110deg,#ff8a32,#ef6546) !important; box-shadow: none !important; }
   .home-topbar .topbar-inner { min-height: 44px !important; padding: 0 !important; }
@@ -119,3 +146,4 @@ html[data-theme='dark'] .promo-banner .secondary { background: #ffd044; border-c
   .catalog-sort select { min-height: 36px; font-size: 12px; }
   html[data-season='navidad'] .home-topbar .brand::after { top: -8px; left: -2px; width: 31px; height: 28px; }
 }
+

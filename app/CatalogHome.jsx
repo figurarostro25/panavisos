@@ -619,6 +619,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
 
   return (
     <>
+      {section === "home" ? <ChristmasAnnouncement /> : null}
       <Topbar
         profile={profile}
         categories={data.categories || []}
@@ -972,6 +973,17 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
       ) : null}
       {popupBanners.length ? <LeadPopup banners={popupBanners} /> : null}
     </>
+  );
+}
+
+function ChristmasAnnouncement() {
+  return (
+    <aside className="christmas-announcement" aria-label="Promoción navideña">
+      <div className="christmas-announcement-inner">
+        <span className="christmas-announcement-copy">Esta Navidad, descubre y publica en PanAvisos</span>
+        <Link className="christmas-announcement-cta" href="#anuncios">Ver anuncios</Link>
+      </div>
+    </aside>
   );
 }
 
@@ -2761,3 +2773,4 @@ function initials(value) {
     .join("")
     .toUpperCase();
 }
+
