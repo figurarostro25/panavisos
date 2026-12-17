@@ -305,6 +305,15 @@ html[data-theme='dark'] .seller-more .section-heading .secondary { color: var(--
 html[data-theme='dark'] .public-listing-card strong { color: #ffd044 !important; }
 html[data-theme='dark'] .public-listing-card > span:not(.public-card-media) { color: var(--catalog-ink) !important; }
 html[data-theme='dark'] .public-listing-card small { color: var(--catalog-muted) !important; }
+html[data-theme='dark'] .search-location-dialog {
+  color: #20252c !important;
+  background: #fff !important;
+  border-color: #dce3e9 !important;
+}
+html[data-theme='dark'] .search-location-dialog h2,
+html[data-theme='dark'] .search-location-dialog .field > span { color: #20252c !important; }
+html[data-theme='dark'] .search-location-dialog small { color: #65717d !important; }
+html[data-theme='dark'] .search-location-dialog .detect-location-button { color: #087f91 !important; background: #effcfd !important; border-color: #9fdde2 !important; }
 
 /* Keep seller profiles fluid so a single listing never collapses into a
    narrow strip on desktop or when the browser has a reduced viewport. */
