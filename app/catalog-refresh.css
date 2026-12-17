@@ -60,6 +60,8 @@ html[data-season='navidad'] .christmas-announcement { display: block; }
 }
 .marketplace-topbar .brand { position: relative; overflow: visible; flex-shrink: 0; }
 html[data-season='navidad'] .marketplace-topbar .brand::after { position: absolute; top: -9px; left: -2px; width: 34px; height: 30px; content: ''; background: url('/brand/santa-hat.svg') center / contain no-repeat; pointer-events: none; transform: rotate(-12deg); filter: drop-shadow(0 1px 1px #0002); }
+.marketplace-topbar .desktop-top-link { display: inline-flex; align-items: center; line-height: 1; }
+.marketplace-topbar .top-actions { align-items: center; }
 html[data-theme='dark'] { color-scheme: dark; --catalog-paper: #24282e; --catalog-bg: #181b20; --catalog-ink: #f0f2f5; --catalog-muted: #bcc3cd; --catalog-line: #3a414b; --ink: #f0f2f5; --navy: #f0f2f5; --muted: #bcc3cd; --paper: #24282e; --soft: #20242b; --line: #3a414b; --teal: #74cecf; --teal-dark: #dde8ed; --navy-soft: #262f38; }
 html[data-theme='dark'] body, html[data-theme='dark'] .market-home { background: var(--catalog-bg); color: var(--catalog-ink); }
 html[data-theme='dark'] :is(.marketplace-topbar,.topbar,.site-footer,.account-dropdown,.account-menu,.mobile-nav-drawer,.universal-search,.search-area-button,.search-location-modal,.catalog-refresh-notice,.notice,.filter-card,.market-filters,.listing-dialog,.miniweb-layout,.listing-overview,.card,.miniweb-card,.seller-contact-card,.account-card,.account-panel,.request-header,.request-form-card,.feedback-panel,.listing-mobile-header,.publish-shell,.publish-gate-card,.review-card) { color: var(--catalog-ink); background: var(--catalog-paper); border-color: var(--catalog-line); }

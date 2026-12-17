@@ -1483,8 +1483,8 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
           </Link>
         </nav>
         <nav className="top-actions">
-          <a className="desktop-top-link" href="#anuncios">Anuncios</a>
-          {profile ? <Link className="desktop-top-link" href="/cuenta?tab=anuncios">Mis anuncios</Link> : <Link className="desktop-top-link" href="/cuenta">Mi cuenta</Link>}
+          <Link className="desktop-top-link" href="/#anuncios">Anuncios</Link>
+          {profile ? <Link className="desktop-top-link" href="/#anuncios">Mis anuncios</Link> : <Link className="desktop-top-link" href="/cuenta">Mi cuenta</Link>}
           {profile ? <NotificationLink count={inquiryCount} /> : null}
           <AccountButton profile={profile} open={accountOpen} onOpen={onOpenAccount} />
           <Link className="primary publish-cta" href="/publicar">
