@@ -149,3 +149,141 @@ html[data-theme='dark'] .promo-banner .secondary { background: #ffd044; border-c
   html[data-season='navidad'] .home-topbar .brand::after { top: -8px; left: -2px; width: 31px; height: 28px; }
 }
 
+/* Dark theme is the single supported appearance. Keep every internal surface
+   readable, including public listing details, account panels and forms that
+   still carry legacy light-theme backgrounds. */
+html { color-scheme: dark; }
+html[data-theme='dark'] :is(
+  .public-detail-page,
+  .seller-public-page,
+  .miniweb-layout,
+  .miniweb-info,
+  .listing-info,
+  .listing-info-scroll,
+  .listing-dialog,
+  .account-dialog,
+  .account-page,
+  .account-card,
+  .account-side,
+  .publish-workspace,
+  .publish-shell,
+  .publish-form,
+  .request-page,
+  .request-shell,
+  .request-form-card,
+  .feedback-panel,
+  .seller-contact-card,
+  .seller-panel,
+  .listing-location-card,
+  .review-card
+) {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-paper) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] :is(.public-detail-page, .seller-public-page, .account-page, .request-page) {
+  background: var(--catalog-bg) !important;
+}
+html[data-theme='dark'] :is(
+  .public-listing-topbar,
+  .public-listing-topbar.topbar,
+  .public-listing-header-title,
+  .public-listing-back,
+  .public-listing-topbar .nav-link
+) {
+  color: var(--catalog-ink) !important;
+  background-color: #1d2127 !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] :is(
+  .miniweb-info h1,
+  .miniweb-info h2,
+  .miniweb-info h3,
+  .miniweb-info p:not(.muted),
+  .listing-info h2,
+  .listing-info h3,
+  .listing-info p:not(.muted),
+  .detail-list,
+  .detail-list dt,
+  .detail-list dd,
+  .detail-description,
+  .seller-panel h2,
+  .seller-panel h3,
+  .seller-panel p:not(.muted),
+  .seller-panel-bio,
+  .listing-location-card strong,
+  .account-dialog h1,
+  .account-dialog h2,
+  .account-dialog h3,
+  .account-dialog p:not(.muted),
+  .publish-shell h1,
+  .publish-shell h2,
+  .publish-shell h3,
+  .publish-shell p:not(.muted),
+  .request-shell h1,
+  .request-shell h2,
+  .request-shell h3,
+  .request-shell p:not(.muted),
+  .request-form-card label,
+  .field > span,
+  .field small
+) { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(
+  .miniweb-info .muted,
+  .listing-info .muted,
+  .listing-location-card small,
+  .seller-panel .muted,
+  .profile-bio,
+  .profile-profession,
+  .account-dialog .muted,
+  .publish-shell .muted,
+  .request-shell .muted,
+  .contact-required-note,
+  .contact-privacy-note,
+  .request-disclaimer
+) { color: var(--catalog-muted) !important; }
+html[data-theme='dark'] :is(
+  .miniweb-info .eyebrow,
+  .listing-info .eyebrow,
+  .seller-contact-card .eyebrow,
+  .account-kicker,
+  .request-kicker,
+  .publish-kicker
+) { color: var(--teal) !important; }
+html[data-theme='dark'] :is(
+  .miniweb-info .secondary,
+  .listing-info .secondary,
+  .seller-contact-card .secondary,
+  .account-dialog .secondary,
+  .publish-shell .secondary,
+  .request-shell .secondary,
+  .compact-link,
+  .small-action
+) {
+  color: var(--catalog-ink) !important;
+  background: #303740 !important;
+  border-color: #4a535e !important;
+}
+html[data-theme='dark'] :is(
+  .miniweb-info .primary,
+  .listing-info .primary,
+  .seller-contact-card .primary,
+  .account-dialog .primary,
+  .publish-shell .primary,
+  .request-shell .primary
+) { color: #1f252b !important; background: #ffd044 !important; border-color: #edba2d !important; }
+html[data-theme='dark'] :is(input, select, textarea) {
+  color: var(--catalog-ink) !important;
+  background-color: #1c2026 !important;
+  border-color: #4a535e !important;
+  color-scheme: dark;
+}
+html[data-theme='dark'] :is(input, textarea)::placeholder { color: #a6afb9 !important; opacity: 1; }
+html[data-theme='dark'] :is(.seller-contact-card, .feedback-panel, .request-form-card) a:not(.primary):not(.secondary),
+html[data-theme='dark'] :is(.account-dialog, .publish-shell, .request-shell) a:not(.primary):not(.secondary) { color: var(--teal) !important; }
+html[data-theme='dark'] .seller-panel { background: linear-gradient(180deg, #2a3037, #24282e) !important; }
+html[data-theme='dark'] .closed-listing-note { background: #203538 !important; color: var(--catalog-ink) !important; border-color: #3f8584 !important; }
+html[data-theme='dark'] .closed-listing-note span { color: var(--catalog-muted) !important; }
+html[data-theme='dark'] .listing-location-card { background: #202a31 !important; }
+html[data-theme='dark'] .public-listing-card { background: var(--catalog-paper) !important; color: var(--catalog-ink) !important; border-color: var(--catalog-line) !important; }
+

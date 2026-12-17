@@ -1,4 +1,4 @@
-﻿import "./styles.css";
+import "./styles.css";
 import { getSiteUrl } from "@/lib/site";
 import SeasonalDecor from "./SeasonalDecor";
 import "./seasonal.css";
@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="es" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: "(function(){var h=Number(new Intl.DateTimeFormat('en',{timeZone:'America/Panama',hour:'numeric',hourCycle:'h23'}).format(new Date()));document.documentElement.dataset.theme=h>=17||h<6?'dark':'light';})()" }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.theme='dark';" }} />
         <AppearanceClock />
         <SeasonalDecor />
         {children}
@@ -33,3 +33,4 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
+
