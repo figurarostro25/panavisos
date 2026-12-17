@@ -29,7 +29,7 @@ body { background: var(--catalog-bg); color: var(--catalog-ink); }
 .service-tile img { width: 100%; height: 100%; object-fit: cover; object-position: center 38%; }
 .service-tile-copy { position: absolute; inset: auto 9px 10px; z-index: 1; }
 .service-tile h2 { margin: 0 0 7px; font-size: clamp(12px,1vw,14px); font-weight: 650; line-height: 1.25; color: #fff; }
-.service-cta { display: inline-block; padding: 5px 9px; min-height: 0; border-radius: 6px; color: #292520; background: #fff0c6; font-size: 10px; font-weight: 650; line-height: 1.25; }
+.service-cta { display: inline-block; padding: 5px 9px; min-height: 0; border: 1px solid #edba2d; border-radius: 6px; color: #1f252b; background: #ffd044; box-shadow: 0 2px 8px rgba(0,0,0,.18); font-size: 10px; font-weight: 700; line-height: 1.25; }
 .seek-cta { background: var(--seek) !important; color: #fff !important; border-color: var(--seek) !important; }
 .service-arrow { position: absolute; top: 45%; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--catalog-line); border-radius: 50%; color: var(--catalog-ink); background: var(--catalog-paper); box-shadow: 0 2px 6px #0002; font-size: 25px; line-height: 1; cursor: pointer; }
 .service-prev { left: -12px; }.service-next { right: -12px; }
