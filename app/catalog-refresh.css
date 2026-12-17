@@ -310,7 +310,7 @@ html[data-theme='dark'] .public-listing-card small { color: var(--catalog-muted)
    narrow strip on desktop or when the browser has a reduced viewport. */
 .seller-public-page { width: 100%; box-sizing: border-box; }
 .seller-hero, .seller-more { width: min(1220px, 100%); box-sizing: border-box; }
-.public-card-grid { width: 100%; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.public-card-grid { width: 100%; grid-template-columns: repeat(auto-fill, minmax(220px, 280px)); justify-content: start; }
 .public-listing-card { width: 100%; box-sizing: border-box; }
 .public-listing-card img, .public-listing-card .mini-image-placeholder { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
 @media (max-width: 760px) {
