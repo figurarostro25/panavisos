@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -16,6 +16,7 @@ const initialForm = {
 };
 
 export function LeadLandingPage({ page }) {
+  const isFinancialAdvicePaused = page.slug === "asesoria-financiera";
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -91,19 +92,25 @@ export function LeadLandingPage({ page }) {
           <h1>{page.title}</h1>
           <p>{page.intro}</p>
           <div className="lead-actions">
-            <a className="primary" href="#solicitud">
-              {page.cta}
-            </a>
+            {!isFinancialAdvicePaused ? <a className="primary" href="#solicitud">{page.cta}</a> : null}
             <Link className="secondary-button" href="/propiedades">
               Ver anuncios
             </Link>
           </div>
         </div>
 
-        <form id="solicitud" className="lead-form-card" onSubmit={submitLead}>
-          <span className="eyebrow">Solicitud privada</span>
-          <h2>{page.formTitle}</h2>
-          <p>{page.formIntro}</p>
+        {isFinancialAdvicePaused ? (
+          <aside className="lead-form-card lead-form-paused">
+            <span className="eyebrow">Solicitudes pausadas</span>
+            <h2>Evaluación financiera</h2>
+            <p>Por ahora no estamos recibiendo solicitudes desde este formulario.</p>
+            <Link className="primary" href="/marketplace">Ver anuncios disponibles</Link>
+          </aside>
+        ) : (
+          <form id="solicitud" className="lead-form-card" onSubmit={submitLead}>
+            <span className="eyebrow">Solicitud privada</span>
+            <h2>{page.formTitle}</h2>
+            <p>{page.formIntro}</p>
 
           <label>
             Nombre completo
@@ -169,11 +176,12 @@ export function LeadLandingPage({ page }) {
           <button className="primary" type="submit" disabled={sending}>
             {sending ? "Enviando..." : page.cta}
           </button>
-          <small>
-            Al enviar aceptas que PanAvisos comparta tu solicitud con un asesor aliado para dar seguimiento. La informacion
-            es orientativa y no garantiza aprobaciones legales, bancarias, fiscales o migratorias.
-          </small>
-        </form>
+            <small>
+              Al enviar aceptas que PanAvisos comparta tu solicitud con un asesor aliado para dar seguimiento. La informacion
+              es orientativa y no garantiza aprobaciones legales, bancarias, fiscales o migratorias.
+            </small>
+          </form>
+        )}
       </section>
 
       <section className="lead-highlight-band">
@@ -232,3 +240,4 @@ export function LeadLandingPage({ page }) {
     </main>
   );
 }
+

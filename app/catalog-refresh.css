@@ -288,3 +288,35 @@ html[data-theme='dark'] .closed-listing-note span { color: var(--catalog-muted) 
 html[data-theme='dark'] .listing-location-card { background: #202a31 !important; }
 html[data-theme='dark'] .public-listing-card { background: var(--catalog-paper) !important; color: var(--catalog-ink) !important; border-color: var(--catalog-line) !important; }
 
+/* The informational lead pages share the old light landing layer. Keep their
+   copy, cards and navigation legible now that dark mode is permanent. */
+html[data-theme='dark'] .lead-page {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-bg) !important;
+}
+html[data-theme='dark'] .lead-header {
+  color: var(--catalog-ink) !important;
+  background: rgba(29, 33, 39, .96) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] .lead-header a,
+html[data-theme='dark'] .lead-footer a { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(.lead-hero h1,.lead-hero h2,.lead-content-grid h2,.lead-info-card h3,.lead-form-card h2) { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(.lead-hero p,.lead-form-card p,.lead-form-card small,.lead-info-card p,.lead-references p,.lead-highlight-band p) { color: var(--catalog-muted) !important; }
+html[data-theme='dark'] :is(.lead-form-card,.lead-highlight-band article,.lead-info-card,.lead-references) {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-paper) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] .lead-actions .secondary-button {
+  color: var(--catalog-ink) !important;
+  background: #303740 !important;
+  border-color: #4a535e !important;
+}
+html[data-theme='dark'] .lead-form-card label { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] .lead-content-grid,
+html[data-theme='dark'] .lead-footer { border-color: var(--catalog-line) !important; }
+html[data-theme='dark'] .lead-service-list li { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] .lead-form-paused { align-content: center; min-height: 300px; }
+html[data-theme='dark'] .lead-form-paused .primary { justify-self: start; }
+

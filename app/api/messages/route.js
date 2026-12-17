@@ -39,6 +39,12 @@ export async function POST(request) {
   const senderEmail = String(body.sender_email || "").trim();
   const senderPhone = String(body.sender_phone || "").trim();
   const kind = String(body.kind || "feedback").slice(0, 40);
+  if (kind === "lead_financiero") {
+    return NextResponse.json(
+      { error: "Las solicitudes de asesoría financiera están pausadas por ahora." },
+      { status: 410 }
+    );
+  }
   if (kind.startsWith("search_request_")) {
     return NextResponse.json(
       { error: "Yo busco ahora se publica en el catálogo. Usa panavisos.com/yo-busco para crear una búsqueda pública." },
@@ -332,3 +338,4 @@ function decodeHeader(value) {
     return value || "";
   }
 }
+
