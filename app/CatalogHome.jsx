@@ -1469,19 +1469,15 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
         <Link className="brand" href="/">
           <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
         </Link>
-        <nav className="main-menu" aria-label="Categorías principales">
-          <Link className={section === "properties" ? "active" : ""} href="/propiedades">
-            Propiedades
-          </Link>
+        <div className="main-menu" aria-label="Categorías principales">
+          <span className={section === "properties" ? "active" : ""}>Propiedades</span>
           {menuCategories.filter((item) => !isPropertyCategory(item.category)).map((item) => (
-            <Link key={item.label} href={`/marketplace?categoria=${item.category.slug}`}>
+            <span key={item.label}>
               {item.label}
-            </Link>
+            </span>
           ))}
-          <Link className={section === "marketplace" ? "active" : ""} href="/marketplace">
-            Marketplace
-          </Link>
-        </nav>
+          <span className={section === "marketplace" ? "active" : ""}>Marketplace</span>
+        </div>
         <nav className="top-actions">
           {profile ? null : <Link className="desktop-top-link" href="/cuenta">Mi cuenta</Link>}
           {profile ? <NotificationLink count={inquiryCount} /> : null}
