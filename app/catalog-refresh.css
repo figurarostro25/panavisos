@@ -68,6 +68,7 @@ html[data-theme='dark'] :is(.marketplace-topbar,.topbar,.site-footer,.account-dr
 html[data-theme='dark'] :is(input,select,textarea) { color: var(--catalog-ink); background-color: #1c2026; border-color: #4a535e; }
 html[data-theme='dark'] :is(input,textarea)::placeholder { color: #a6afb9; opacity: 1; }
 html[data-theme='dark'] :is(.main-menu a,.top-actions a,.top-actions button,.site-footer a,.site-footer h3,.site-footer strong,.footer-brand p,.field > span,.search-area-button strong,.search-area-button small,.mobile-nav-drawer nav a:not(.primary),.mobile-nav-drawer nav > button.secondary) { color: var(--catalog-ink); }
+html[data-theme='dark'] :is(.main-menu span,.marketplace-topbar .desktop-top-link,.marketplace-topbar .account-icon-label,.marketplace-topbar .account-chevron) { color: var(--catalog-ink) !important; }
 html[data-theme='dark'] :is(.muted,.section-intro,.card-location) { color: var(--catalog-muted); }
 html[data-theme='dark'] :is(.fact,.secondary,.profile-button,.account-icon-button,.notification-button) { color: var(--catalog-ink); background: #303740; border-color: var(--catalog-line); }
 html[data-theme='dark'] :is(.primary,.hero-publish,.btn-primary) { color: #1f252b; background: #ffd044; border-color: #edba2d; }
