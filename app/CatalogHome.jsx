@@ -2167,14 +2167,12 @@ function ListingCard({ listing, onSelect, now }) {
         {image ? <img className="card-image" src={image} alt={title} width="640" height="640" loading="lazy" decoding="async" />
           : <div className={"card-image empty-image " + (listing.operation === "Busco" ? "search-card-image" : "")}>{isPlaceholder ? "Disponible" : listing.operation === "Busco" ? "BUSCO" : "PA"}</div>}
         {!isPlaceholder && isRecentListing(listing.created_at, now) ? <span className="listing-recency">Reciente</span> : null}
+        <span className="listing-condition" title={listingConditionLabel(listing)}>{listingConditionLabel(listing)}</span>
         {closed ? <span className={"small-status-ribbon " + listing.status}>{closed.short}</span> : null}
         {images.length > 1 ? <span className="image-count">{images.length} fotos</span> : null}
       </button>
       <div className="card-body">
-        <div className="listing-meta-row">
-          <span className="listing-condition" title={listingConditionLabel(listing)}>{listingConditionLabel(listing)}</span>
-          <span className="listing-card-price">{listing.operation === "Busco" ? listingPriceLabel(listing) : catalogPriceLabel(listing)}</span>
-        </div>
+        <span className="listing-card-price">{listing.operation === "Busco" ? listingPriceLabel(listing) : catalogPriceLabel(listing)}</span>
         <button className="listing-title-button" type="button" title={title} aria-label={title} onClick={() => onSelect(listing)}>{title}</button>
         <span className="card-location" title={location}><span aria-hidden="true">⌖</span> {location || "Panamá"}</span>
       </div>
