@@ -320,3 +320,75 @@ html[data-theme='dark'] .lead-service-list li { color: var(--catalog-ink) !impor
 html[data-theme='dark'] .lead-form-paused { align-content: center; min-height: 300px; }
 html[data-theme='dark'] .lead-form-paused .primary { justify-self: start; }
 
+/* Shared dark surfaces for the remaining internal flows. */
+html[data-theme='dark'] :is(.request-header,.publish-topbar,.legal-page) {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-bg) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] :is(.request-header,.publish-topbar) { background: #1d2127 !important; }
+html[data-theme='dark'] :is(.request-intro h1,.request-intro h2,.request-form h2,.request-form-heading h2) { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(.request-intro > p,.request-intro ul,.request-example p,.request-form .muted,.request-consent,.request-disclaimer) { color: var(--catalog-muted) !important; }
+html[data-theme='dark'] :is(.request-example,.request-form,.request-segments label,.request-segments label.selected) {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-paper) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] .request-segments label.selected { box-shadow: inset 0 0 0 1px var(--teal) !important; }
+html[data-theme='dark'] .request-form label,
+html[data-theme='dark'] .request-segments legend { color: var(--catalog-ink) !important; }
+
+html[data-theme='dark'] :is(
+  .publish-form,
+  .publish-category-chooser,
+  .publish-type-card,
+  .publish-subcategory-list button,
+  .upload-box,
+  .photo-tile,
+  .add-photo,
+  .suggestion-list,
+  .suggestion-list button,
+  .account-box,
+  .publish-bottom-bar,
+  .preview-shell,
+  .preview-info,
+  .legal-card
+) {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-paper) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] :is(.publish-category-chooser,.upload-box,.account-box,.photo-tile) { background: #20252b !important; }
+html[data-theme='dark'] :is(.publish-type-card,.publish-subcategory-list button,.suggestion-list button) { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(.publish-type-card:hover,.publish-type-card.active,.publish-subcategory-list button:hover,.publish-subcategory-list button.active,.suggestion-list button:hover) { background: #2d3940 !important; border-color: var(--teal) !important; }
+html[data-theme='dark'] .publish-bottom-bar { background: rgba(36, 40, 46, .96) !important; }
+html[data-theme='dark'] .preview-media { color: var(--catalog-muted) !important; background: #202830 !important; }
+html[data-theme='dark'] .preview-info { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(.publish-head h1,.publish-preview h2,.preview-info h3,.preview-info h4,.account-box h2,.review-card h2,.legal-card h1,.legal-card h2,.legal-card h3) { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(.publish-head .eyebrow,.publish-category-heading small,.field-label,.photo-count,.photo-help,.publish-gate-list,.review-row span) { color: var(--catalog-muted) !important; }
+
+html[data-theme='dark'] :is(.account-primary-panel,.account-secondary-panel,.account-listing-card,.inquiry-card,.empty-account-state,.mini-listing) {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-paper) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] .account-primary-panel { background: linear-gradient(180deg, #20252b 0%, #24282e 48%) !important; }
+html[data-theme='dark'] .account-secondary-panel { background: #24282e !important; }
+html[data-theme='dark'] :is(.account-close-button,.account-close) { color: var(--catalog-ink) !important; background: #303740 !important; border-color: var(--catalog-line) !important; }
+html[data-theme='dark'] :is(.inquiry-card p,.inquiry-message,.empty-account-state p,.account-listing-body p,.mini-listing small) { color: var(--catalog-muted) !important; }
+html[data-theme='dark'] :is(.mini-listing > span,.mini-image-placeholder) { background: #202830 !important; }
+html[data-theme='dark'] :is(.status-pill,.pill) { border-color: var(--catalog-line) !important; }
+
+html[data-theme='dark'] :is(.search-request-band,.publishing-benefits-band,.publisher-category-band,.search-request-steps,.search-request-steps li) {
+  color: var(--catalog-ink) !important;
+  background: var(--catalog-paper) !important;
+  border-color: var(--catalog-line) !important;
+}
+html[data-theme='dark'] .search-request-band,
+html[data-theme='dark'] .publishing-benefits-band { background: linear-gradient(110deg, #1b2930, #20252b 72%) !important; }
+html[data-theme='dark'] :is(.search-request-copy h2,.search-request-copy > p,.search-request-steps strong,.publisher-category-intro h2,.publishing-benefits-intro h2,.publishing-benefits-list h3) { color: var(--catalog-ink) !important; }
+html[data-theme='dark'] :is(.search-request-copy > p,.search-request-steps small,.publisher-category-intro p,.publishing-benefits-intro > p,.publishing-benefits-list article p) { color: var(--catalog-muted) !important; }
+html[data-theme='dark'] .publisher-category-link:hover { background: #2a373b !important; }
+
+html[data-theme='dark'] :is(.legal-card p,.legal-card li,.legal-card small) { color: var(--catalog-muted) !important; }
+
