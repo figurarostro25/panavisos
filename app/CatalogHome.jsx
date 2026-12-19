@@ -598,6 +598,11 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   }
 
   useEffect(() => {
+    if (section !== "home" || !mobileFiltersOpen || !window.matchMedia("(max-width: 760px)").matches) return;
+    document.getElementById("home-search-filters")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [section, mobileFiltersOpen]);
+
+  useEffect(() => {
     const footer = document.querySelector(".site-footer");
     if (!footer || typeof IntersectionObserver === "undefined") return;
 
@@ -842,6 +847,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                   type="button"
                   onClick={() => setMobileFiltersOpen((current) => !current)}
                   aria-expanded={mobileFiltersOpen}
+                  aria-controls={section === "home" ? "home-search-filters" : undefined}
                 >
                   Filtros{activeFilterCount ? ` (${activeFilterCount})` : ""}
                 </button>
