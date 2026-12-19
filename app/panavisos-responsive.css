@@ -170,3 +170,95 @@ html[data-theme='dark'] .home-header-search .home-keyword input::placeholder { c
   .public-detail-page .seller-more { padding: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .opportunity-carousel *, .campaign-controls * { animation: none !important; transition: none !important; } }
+
+/* Mobile homepage contract. The legacy catalogue has several late !important
+   flex/absolute header rules, so explicitly reset them in this scope. */
+@media (max-width: 760px) {
+  html[data-season='navidad'] body .christmas-announcement { display: none !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar {
+    display: block !important; position: sticky !important; top: 0 !important; width: 100% !important;
+    min-height: 0 !important; height: auto !important; max-height: none !important; margin: 0 !important;
+    padding: 0 !important; background: #fafbf9 !important; color: #20282b !important;
+    border: 0 !important; border-bottom: 1px solid #dbe2e0 !important; box-shadow: 0 2px 6px #14292f18 !important;
+  }
+  html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto auto !important;
+    grid-template-areas: 'brand actions' 'search search' !important; align-items: center !important;
+    min-height: 0 !important; height: auto !important; width: 100% !important; max-width: 100% !important;
+    gap: 0 !important; padding: 6px 10px 0 !important; margin: 0 !important; box-sizing: border-box !important;
+    background: #fafbf9 !important; overflow: visible !important;
+  }
+  html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .brand {
+    grid-area: brand !important; justify-self: start !important; position: relative !important;
+    display: flex !important; align-items: center !important; padding: 0 !important; margin: 0 !important;
+    min-width: 0 !important; width: auto !important; max-width: 100% !important; height: 40px !important;
+    min-height: 0 !important; overflow: visible !important;
+  }
+  html[data-theme] body header.marketplace-topbar.home-topbar .brand > .brand-logo {
+    content: url('/brand/panavisos-logo.svg') !important; display: block !important; width: 153px !important;
+    max-width: 48vw !important; min-width: 0 !important; height: auto !important; max-height: 38px !important;
+    object-fit: contain !important; filter: none !important; opacity: 1 !important;
+  }
+  html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .top-actions {
+    grid-area: actions !important; justify-self: end !important; position: static !important; inset: auto !important;
+    transform: none !important; translate: none !important; width: auto !important; max-width: 100% !important;
+    display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; margin: 0 !important; padding: 0 !important;
+  }
+  html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .main-menu,
+  html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .top-actions > :is(.publish-cta,.desktop-top-link,.notification-button) { display: none !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .top-actions > :is(.account-icon-button,.mobile-menu-button,.profile-button) {
+    display: inline-grid !important; place-content: center !important; width: 36px !important; height: 36px !important;
+    min-height: 36px !important; flex: 0 0 36px !important; padding: 0 !important; margin: 0 !important;
+    color: #223236 !important; background: #f0f4f2 !important; border: 1px solid #dbe3e0 !important;
+    box-shadow: none !important; backdrop-filter: none !important;
+  }
+  html[data-theme] body header.marketplace-topbar.home-topbar .account-icon-button .guest-icon { fill: #223236 !important; filter: none !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .top-actions .mobile-menu-button span { background: #223236 !important; box-shadow: none !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .home-header-search {
+    grid-area: search !important; display: grid !important; grid-template-columns: minmax(0,1fr) auto !important;
+    gap: 5px !important; width: calc(100% + 20px) !important; min-width: 0 !important; max-width: none !important;
+    margin: 5px -10px 0 !important; padding: 7px 9px !important; background: #1c2428 !important;
+    box-sizing: border-box !important;
+  }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword { display: block !important; grid-column: 1/-1 !important; width: 100% !important; min-width: 0 !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input { display: block !important; width: 100% !important; max-width: none !important; height: 38px !important; min-height: 38px !important; font-size: 16px !important; background: #30393e !important; color: #fff !important; border: 1px solid #687378 !important; box-sizing: border-box !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input::placeholder { color: #e0e6e6 !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword svg { stroke: #d9e4e5 !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-location { grid-column: 1 !important; min-width: 0 !important; height: 30px !important; color: #f5faf8 !important; background: transparent !important; border: 0 !important; justify-content: flex-start !important; font-size: 12px !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-filter-button { grid-column: 2 !important; height: 30px !important; color: #f5faf8 !important; background: #30393e !important; border: 1px solid #687378 !important; font-size: 12px !important; }
+  html[data-theme] body main.home-market-home .home-campaigns.hero-banner-band {
+    display: grid !important; grid-template-columns: minmax(0,1fr) !important; width: 100% !important; max-width: 100% !important;
+    gap: 0 !important; margin: 0 !important; padding: 3px 5px 0 !important; background: #1c2428 !important;
+  }
+  html[data-theme] body main.home-market-home .home-campaigns .hero-carousel.sponsored-carousel { border-radius: 8px !important; min-width: 0 !important; }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner {
+    height: clamp(132px,37vw,160px) !important; min-height: 0 !important; max-height: none !important;
+    width: 100% !important; display: grid !important; align-items: center !important; padding: 10px 13px !important;
+    border: 1px solid #ffffff44 !important; border-radius: 8px !important; overflow: hidden !important;
+  }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner.artwork-only { padding: 0 !important; }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner.has-image:not(.artwork-only)::after { background: linear-gradient(90deg,#07302def 0%,#07302dc7 43%,#07302d33 75%,transparent) !important; }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner > div { width: 100% !important; min-width: 0 !important; }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner h2 {
+    display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden !important;
+    max-width: 64% !important; font-size: clamp(18px,5vw,22px) !important; line-height: 1.06 !important; font-weight: 700 !important; color: #fff !important; margin: 3px 0 0 !important;
+  }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner .eyebrow { display: block !important; margin: 0 !important; font-size: 9px !important; color: #87e4d4 !important; }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner p { display: none !important; }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .promo-banner .secondary { min-height: 27px !important; margin-top: 7px !important; padding: 5px 8px !important; font-size: 11px !important; line-height: 1.2 !important; }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .campaign-controls {
+    position: static !important; inset: auto !important; translate: none !important; transform: none !important;
+    width: max-content !important; max-width: 100% !important; height: 25px !important; margin: 0 auto !important;
+    padding: 0 3px !important; background: transparent !important; border-radius: 0 !important;
+  }
+  html[data-theme] body main.home-market-home .home-campaigns .sponsored-carousel > .campaign-controls .campaign-arrow { height: 24px !important; font-size: 18px !important; }
+  html[data-theme] body main.home-market-home .home-campaigns > .opportunity-desktop { display: none !important; }
+  html[data-theme] body main.home-market-home .market-results .toolbar { min-height: 0 !important; margin: 0 0 5px !important; padding: 5px 4px !important; }
+  html[data-theme] body main.home-market-home .market-results .toolbar > div:first-child :is(strong,.muted) { font-size: 13px !important; line-height: 1.25 !important; }
+  html[data-theme] body main.home-market-home .market-results .toolbar > div:first-child strong { font-weight: 600 !important; }
+  html[data-theme] body main.home-market-home .marketplace-card .card-image-button .card-location { left: 5px !important; right: 5px !important; max-width: calc(100% - 10px) !important; font-size: 10px !important; text-align: left !important; }
+  html[data-theme] body main.home-market-home .marketplace-card .card-body { gap: 3px !important; padding: 5px 4px 6px !important; }
+  html[data-theme] body main.home-market-home .marketplace-card .listing-card-price { font: 500 14px/1.3 var(--catalog-number-font) !important; }
+  html[data-theme] body main.home-market-home .marketplace-card .listing-title-button { font: 400 14px/1.3 var(--catalog-number-font) !important; }
+}
+
