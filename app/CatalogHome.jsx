@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ServiceCarousel from "./ServiceCarousel";
+import { AppearanceSelector } from "./AppearanceClock";
 import PhotoLightbox from "./PhotoLightbox";
 import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib/catalogPresentation.mjs";
 import ListingSocialLinks from "@/app/ListingSocialLinks";
@@ -1545,6 +1546,7 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
           </Link>
           <Link href="/cuenta?tab=anuncios" onClick={() => setMenuOpen(false)}>Mis anuncios</Link>
         </nav>
+        <AppearanceSelector />
         <span className="mobile-menu-label">Explorar</span>
         <nav aria-label="Menú móvil">
           <Link href="/" onClick={() => setMenuOpen(false)}>Inicio</Link>
@@ -2194,6 +2196,7 @@ function ListingCard({ listing, onSelect, now }) {
         <span className="listing-card-price">{listing.operation === "Busco" ? listingPriceLabel(listing) : catalogPriceLabel(listing)}</span>
         <span className="mobile-price-separator" aria-hidden="true">·</span>
         <button className="listing-title-button" type="button" title={title} aria-label={title} onClick={() => onSelect(listing)}>{title}</button>
+        <span className="card-location card-location-summary" title={location}><span aria-hidden="true">⌖</span> {location || "Panamá"}</span>
       </div>
     </article>
   );

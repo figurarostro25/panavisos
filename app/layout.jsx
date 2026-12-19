@@ -24,9 +24,9 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" data-theme="light" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.theme='dark';" }} />
+        <script dangerouslySetInnerHTML={{ __html: "(()=>{let p='auto';try{p=localStorage.getItem('panavisos-theme')||'auto'}catch{}document.documentElement.dataset.theme=p==='dark'||p==='light'?p:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()" }} />
         <AppearanceClock />
         <SeasonalDecor />
         {children}
