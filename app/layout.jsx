@@ -4,6 +4,7 @@ import SeasonalDecor from "./SeasonalDecor";
 import "./seasonal.css";
 import "./contact-links.css";
 import "./catalog-refresh.css";
+import "./panavisos-responsive.css";
 import AppearanceClock from "./AppearanceClock";
 
 export const metadata = {

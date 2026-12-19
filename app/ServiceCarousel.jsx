@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const services = [
@@ -12,34 +12,45 @@ const services = [
   { title: "Chofer privado", image: "chofer", alt: "Chofer privado al volante con una pasajera", href: "/publicar?categoria=servicios&titulo=Chofer%20privado&operacion=Servicio" }
 ];
 
-export default function ServiceCarousel() {
+export default function ServiceCarousel({ variant = "desktop", initialIndex = 0 }) {
+  const [active, setActive] = useState(initialIndex % services.length);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(false);
   const rail = useRef(null);
   function move(direction) {
-    const element = rail.current;
-    if (!element) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollBy({ left: direction * element.clientWidth * .85, behavior: reduced ? "instant" : "smooth" });
+    setActive((current) => (current + direction + services.length) % services.length);
   }
+  useEffect(() => {
+    if (variant !== "desktop" || !rail.current) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .15 });
+    observer.observe(rail.current);
+    return () => observer.disconnect();
+  }, [variant]);
+  useEffect(() => {
+    if (variant !== "desktop" || paused || hovered || focused || !visible) return;
+    const mq = window.matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)");
+    let timer;
+    const update = () => {
+      window.clearInterval(timer);
+      if (mq.matches && !document.hidden) timer = window.setInterval(() => setActive((current) => (current + 1) % services.length), 9000);
+    };
+    update(); mq.addEventListener("change", update); document.addEventListener("visibilitychange", update);
+    return () => { window.clearInterval(timer); mq.removeEventListener("change", update); document.removeEventListener("visibilitychange", update); };
+  }, [variant, paused, hovered, focused, visible]);
+  const service = services[active];
   return (
-    <section className="home-band service-discovery" aria-label="Anuncia tus servicios o publica lo que buscas">
-      <div className="service-carousel-shell">
-        <button type="button" className="service-arrow service-prev" onClick={() => move(-1)} aria-label="Ver servicios anteriores">‹</button>
-        <div className="service-carousel" ref={rail}>
-          {services.map((service) => (
-            <Link className="service-tile" href={service.href} key={service.image}>
-              <img src={`/media/services/${service.image}.webp`} alt={service.alt} width="480" height="320" loading="lazy" />
-              <div className="service-tile-copy">
-                <h2>{service.title}</h2>
-                <span className={`service-cta ${service.search ? "seek-cta" : ""}`}>{service.search ? "Yo busco" : "Anúnciate gratis"}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-        <button type="button" className="service-arrow service-next" onClick={() => move(1)} aria-label="Ver más servicios">›</button>
-      </div>
-      <div className="mobile-discovery-actions">
-        <Link href="/publicar">＋ Anunciarme</Link>
-        <Link href="/yo-busco" className="seek-cta">⌕ Yo busco</Link>
+    <section className={`opportunity-carousel opportunity-${variant}`} aria-label="Servicios y oportunidades" ref={rail} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+      <Link className="opportunity-card" href={service.href}>
+        <img key={service.image} src={`/media/services/${service.image}.webp`} alt={service.alt} width="480" height="320" loading="lazy" decoding="async" />
+        <div className="opportunity-copy"><span>Oportunidad</span><h2>{service.title}</h2><span className={`opportunity-cta ${service.search ? "seek-cta" : ""}`}>{service.search ? "Yo busco" : "Anúnciate gratis"}</span></div>
+      </Link>
+      <div className="opportunity-controls" aria-label="Cambiar oportunidad">
+        <button type="button" className="campaign-arrow" aria-label="Oportunidad anterior" onClick={() => move(-1)}>‹</button>
+        <div className="campaign-dots">{services.map((item, index) => <button type="button" className={active === index ? "active" : ""} key={item.image} onClick={() => setActive(index)} aria-label={`Ver ${item.title}`} aria-current={active === index ? "true" : undefined} />)}</div>
+        <button type="button" className="campaign-arrow" aria-label="Siguiente oportunidad" onClick={() => move(1)}>›</button>
+        {variant === "desktop" && <button type="button" className="opportunity-pause" onClick={() => setPaused((current) => !current)} aria-label={paused ? "Reanudar carrusel" : "Pausar carrusel"}>{paused ? "▶" : "Ⅱ"}</button>}
       </div>
     </section>
   );

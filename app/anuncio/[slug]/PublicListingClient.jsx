@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import ListingSocialLinks from "@/app/ListingSocialLinks";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import PhotoLightbox from "@/app/PhotoLightbox";
+import { listingConditionLabel } from "@/lib/catalogPresentation.mjs";
 import { listingPriceLabel, money, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
 
@@ -25,6 +27,13 @@ export default function PublicListingPage({ initialPayload }) {
 }
 
 function PublicHeader({ title }) {
+  const [shared, setShared] = useState(false);
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ title: title || "PanAvisos", url: window.location.href });
+      else { await navigator.clipboard.writeText(window.location.href); setShared(true); window.setTimeout(() => setShared(false), 1600); }
+    } catch (error) { if (error?.name !== "AbortError") setShared(false); }
+  }
   return (
     <header className="topbar public-listing-topbar">
       <Link className="public-listing-back" href="/" aria-label="Volver al catálogo">
@@ -34,6 +43,7 @@ function PublicHeader({ title }) {
         <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
       </Link>
       <strong className="public-listing-header-title">{title || "Anuncio"}</strong>
+      <button className="public-mobile-share" type="button" onClick={share} aria-label="Compartir anuncio">{shared ? "Copiado" : "Compartir"}</button>
       <nav className="admin-actions">
         <Link className="nav-link" href="/">
           Catálogo
@@ -50,6 +60,8 @@ function ListingMiniWeb({ listing }) {
   const [activeImage, setActiveImage] = useState(0);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const touchStart = useRef(null);
   const images = useMemo(() => [...(listing.images || [])].sort((a, b) => a.position - b.position), [listing.images]);
   const image = optimizeImageUrl(images[activeImage]?.url, 1200);
   const whatsapp = whatsappDialNumber(listing.whatsapp || listing.advertiser_phone || listing.profile?.phone || "");
@@ -88,9 +100,10 @@ function ListingMiniWeb({ listing }) {
   return (
     <section className="miniweb-layout">
       <div className="miniweb-gallery">
-        <div className="miniweb-stage">
-          {image ? <img src={image} alt={listing.title} width="1200" height="900" fetchPriority="high" /> : <span className={`empty-image gallery-empty ${listing.operation === "Busco" ? "search-card-image" : ""}`}>{listing.operation === "Busco" ? "BUSCO" : "A"}</span>}
+        <div className="miniweb-stage" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) moveImage(delta < 0 ? 1 : -1); }}>
+          {image ? <button type="button" className="listing-photo-open" onClick={() => setLightboxOpen(true)} aria-label="Ver fotografía completa"><img src={image} alt={listing.title} width="1200" height="900" fetchPriority="high" /></button> : <span className={`empty-image gallery-empty ${listing.operation === "Busco" ? "search-card-image" : ""}`}>{listing.operation === "Busco" ? "BUSCO" : "A"}</span>}
           {closed ? <div className={`listing-status-ribbon ${listing.status}`}>{closed.ribbon}</div> : null}
+          {images.length > 0 && <span className="gallery-photo-count">{activeImage + 1} / {images.length}</span>}
           {images.length > 1 ? (
             <>
               <button className="gallery-arrow prev" type="button" onClick={() => moveImage(-1)} aria-label="Imagen anterior">
@@ -119,7 +132,10 @@ function ListingMiniWeb({ listing }) {
         ) : null}
       </div>
 
+      {lightboxOpen && <PhotoLightbox images={images} index={activeImage} title={listing.title} onMove={moveImage} onClose={() => setLightboxOpen(false)} />}
       <aside className="miniweb-info">
+        <h1>{listing.title}</h1>
+        <PriceBlock listing={listing} />
         {closed ? (
           <div className={`closed-listing-note ${listing.status}`}>
             <strong>{closed.title}</strong>
@@ -127,11 +143,9 @@ function ListingMiniWeb({ listing }) {
           </div>
         ) : null}
         <span className="eyebrow">{listing.operation === "Busco" ? "Yo busco" : listing.category?.name || "Anuncio"}</span>
-        <h1>{listing.title}</h1>
-        <PriceBlock listing={listing} />
-        <p className="muted">Publicado en {listing.district}, {listing.province}</p>
+        <p className="muted listing-detail-location">⌖ {[listing.district, listing.province].filter(Boolean).join(", ") || "Panamá"} <span className="detail-condition">{listingConditionLabel(listing)}</span></p>
 
-        {!closed ? <ListingInquiryForm listing={listing} sellerName={sellerName} /> : null}
+        {!closed ? <><a className="primary mobile-detail-contact" href="#seller-contact">{listing.operation === "Busco" ? "Ofrecer una opción" : "Contactar vendedor"}</a><ListingInquiryForm listing={listing} sellerName={sellerName} /></> : null}
 
         <div className="share-actions">
           {!closed && whatsapp ? (
@@ -278,7 +292,7 @@ function ListingInquiryForm({ listing, sellerName }) {
   }
 
   return (
-    <section className="seller-contact-card">
+    <section id="seller-contact" className="seller-contact-card">
       <div>
         <span className="eyebrow">{sellerName}</span>
           <h2>{listing.operation === "Busco" ? "Ofrecer una opción" : "Enviar mensaje"}</h2>

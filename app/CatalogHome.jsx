@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ServiceCarousel from "./ServiceCarousel";
+import PhotoLightbox from "./PhotoLightbox";
 import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib/catalogPresentation.mjs";
 import ListingSocialLinks from "@/app/ListingSocialLinks";
 import { listingPriceLabel, money, provinces, whatsappDialNumber } from "@/lib/format";
@@ -597,15 +598,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   }
 
   useEffect(() => {
-    if (heroBanners.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveBanner((current) => (current + 1) % heroBanners.length);
-    }, 6000);
-
-    return () => clearInterval(timer);
-  }, [heroBanners.length]);
-
-  useEffect(() => {
     const footer = document.querySelector(".site-footer");
     if (!footer || typeof IntersectionObserver === "undefined") return;
 
@@ -628,40 +620,45 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
         inquiryCount={inquiryCount}
         onOpenAccount={() => setAccountOpen((current) => !current)}
         onLogout={logoutProfile}
+        homeSearch={section === "home" ? (
+          <form className="home-header-search" onSubmit={submitHeroSearch}>
+            <label className="home-keyword"><span className="sr-only">Buscar anuncios</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input value={filters.q} onChange={(event) => setFilters((current) => ({...current, q: event.target.value}))} placeholder="¿Qué estás buscando?" /></label>
+            <button className="home-location" type="button" onClick={() => setSearchAreaOpen(true)}><span aria-hidden="true">⌖</span><span>{searchArea?.label || "Todo Panamá"}</span><span aria-hidden="true">⌄</span></button>
+            <button className="home-filter-button" type="button" onClick={() => setMobileFiltersOpen((current) => !current)} aria-expanded={mobileFiltersOpen} aria-controls="home-search-filters">Filtros{activeFilterCount ? ` (${activeFilterCount})` : ""}</button>
+          </form>
+        ) : null}
       />
       <main className={`market-home ${section === "home" ? "home-market-home" : ""}`}>
+        {section === "home" && mobileFiltersOpen ? (
+          <section className="home-extra-filters home-band" id="home-search-filters" aria-label="Filtros de anuncios">
+            <div className="home-filter-heading"><strong>Filtros</strong><button type="button" onClick={() => setMobileFiltersOpen(false)}>Cerrar</button></div>
+            <label className="field"><span>Categoría</span><select value={filters.category} onChange={(event) => setFilters((current) => ({...current, category: event.target.value}))}><option value="">Todas las categorías</option>{scopedCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+            <label className="field"><span>Provincia</span><select value={filters.province} onChange={(event) => { saveSearchArea(null); setFilters((current) => ({...current, province: event.target.value})); }}><option value="">Todas</option>{provinces.map((province) => <option key={province} value={province}>{province}</option>)}</select></label>
+            <label className="field"><span>Precio mínimo</span><input type="number" min="0" value={filters.min} onChange={(event) => setFilters((current) => ({...current, min: event.target.value}))} /></label>
+            <label className="field"><span>Precio máximo</span><input type="number" min="0" value={filters.max} onChange={(event) => setFilters((current) => ({...current, max: event.target.value}))} /></label>
+            <label className="field"><span>Orden</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recent">Recientes</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select></label>
+            <div className="home-filter-actions"><button type="button" className="secondary" onClick={clearAllFilters}>Limpiar</button><button type="button" className="primary" onClick={() => setMobileFiltersOpen(false)}>Ver anuncios</button></div>
+          </section>
+        ) : null}
         {heroBanners.length ? (
-          <section className="home-band hero-banner-band" aria-label="Publicidad patrocinada">
-            <div className="sponsored-heading">
-              <span className="sponsored-label">Publicidad</span>
-              <Link href="/publicar">Anuncia aquí</Link>
-            </div>
-            <div className="hero-carousel sponsored-carousel">
+          <section className={`home-band hero-banner-band ${section === "home" ? "home-campaigns" : ""}`} aria-label="Publicidad patrocinada">
+            {section !== "home" && <div className="sponsored-heading"><span className="sponsored-label">Publicidad</span><Link href="/publicar">Anuncia aquí</Link></div>}
+            <div className="hero-carousel sponsored-carousel" onTouchStart={(event) => { event.currentTarget.dataset.startX = event.touches[0].clientX; }} onTouchEnd={(event) => { const start = Number(event.currentTarget.dataset.startX); const delta = event.changedTouches[0].clientX - start; if (Math.abs(delta) > 45) setActiveBanner((current) => (current + (delta < 0 ? 1 : -1) + heroBanners.length) % heroBanners.length); }}>
               <PromoBanner banner={activeHeroBanner} priority />
               {heroBanners.length > 1 ? (
-                <div className="banner-dots" aria-label="Anuncios patrocinados">
-                  {heroBanners.map((banner, index) => (
-                    <button
-                      className={index === activeBanner % heroBanners.length ? "active" : ""}
-                      type="button"
-                      key={banner.id}
-                      onClick={() => setActiveBanner(index)}
-                      aria-label={`Ver publicidad ${index + 1}`}
-                    />
-                  ))}
+                <div className="campaign-controls" aria-label="Cambiar campaña">
+                  <button className="campaign-arrow" type="button" onClick={() => setActiveBanner((current) => (current - 1 + heroBanners.length) % heroBanners.length)} aria-label="Campaña anterior">‹</button>
+                  <div className="campaign-dots">{heroBanners.map((banner, index) => <button className={index === activeBanner % heroBanners.length ? "active" : ""} type="button" key={banner.id} onClick={() => setActiveBanner(index)} aria-label={`Ver publicidad ${index + 1}`} aria-current={index === activeBanner % heroBanners.length ? "true" : undefined} />)}</div>
+                  <button className="campaign-arrow" type="button" onClick={() => setActiveBanner((current) => (current + 1) % heroBanners.length)} aria-label="Siguiente campaña">›</button>
                 </div>
               ) : null}
             </div>
+            {section === "home" && <ServiceCarousel variant="desktop" />}
           </section>
         ) : null}
+        {section !== "home" && <HomeQuickCategories section={section} listingGroup={listingGroup} />}
 
-        <section className="home-band mobile-home-intro">
-          <h1>Encuentra y anuncia en Panamá</h1>
-        </section>
-
-        {section === "home" ? <ServiceCarousel /> : <HomeQuickCategories section={section} listingGroup={listingGroup} />}
-
-        <section className="home-band universal-search-band">
+        {section !== "home" && <section className="home-band universal-search-band">
           <form className="universal-search" onSubmit={submitHeroSearch}>
             <div className="universal-search-intro">
               <span className="eyebrow dark-eyebrow">{sectionCopy.eyebrow}</span>
@@ -710,7 +707,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
               ) : null}
             </div>
           </form>
-        </section>
+        </section>}
 
         {section === "home" ? (
           <div className="mobile-home-category-directory" aria-hidden="true">
@@ -849,6 +846,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                   Filtros{activeFilterCount ? ` (${activeFilterCount})` : ""}
                 </button>
                 <div className="facts">
+                  {section === "home" && <label className="catalog-category"><span className="sr-only">Categoría</span><select value={filters.category} onChange={(event) => setFilters((current) => ({...current, category: event.target.value}))}><option value="">Todas las categorías</option>{scopedCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>}
                   <label className="catalog-sort"><span className="sr-only">Ordenar anuncios</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recent">Recientes</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select></label>
                   <span className="fact">Contacto directo</span>
                 </div>
@@ -883,9 +881,14 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                   </div>
                 ) : (
                   <div className="grid listing-feed-grid">
-                    {orderedListings.map((listing) => (
-                      <ListingCard key={listing.id} listing={listing} onSelect={setSelected} now={clockNow} />
-                    ))}
+                    {orderedListings.flatMap((listing, index) => {
+                      const card = <ListingCard key={listing.id} listing={listing} onSelect={setSelected} now={clockNow} />;
+                      const number = index + 1;
+                      if (section === "home" && number < orderedListings.length && number >= 4 && (number - 4) % 8 === 0) {
+                        return [card, <ServiceCarousel key={`opportunity-${number}`} variant="feed" initialIndex={(number - 4) / 8} />];
+                      }
+                      return [card];
+                    })}
                   </div>
                 )}
               </>
@@ -932,10 +935,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
 
       <SiteFooter />
       {!footerVisible && !selected && !accountOpen && !searchAreaOpen && !mobileFiltersOpen ? (
-        <Link className="mobile-publish-fab" href="/publicar" aria-label="Publicar anuncio">
-          <span aria-hidden="true">+</span>
-          Publicar
-        </Link>
+        <FloatingPublishMenu />
       ) : null}
       {selected ? (
         <ListingDetail
@@ -1438,7 +1438,7 @@ function CategoryDirectory({
   );
 }
 
-function Topbar({ profile, categories = [], section, accountOpen, inquiryCount = 0, onOpenAccount, onLogout }) {
+function Topbar({ profile, categories = [], section, accountOpen, inquiryCount = 0, onOpenAccount, onLogout, homeSearch }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuCategories = headerCategoryGroups
@@ -1469,14 +1469,9 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
         <Link className="brand" href="/">
           <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
         </Link>
+        {homeSearch}
         <div className="main-menu" aria-label="Categorías principales">
-          <span className={section === "properties" ? "active" : ""}>Propiedades</span>
-          {menuCategories.filter((item) => !isPropertyCategory(item.category)).map((item) => (
-            <span key={item.label}>
-              {item.label}
-            </span>
-          ))}
-          <span className={section === "marketplace" ? "active" : ""}>Marketplace</span>
+          {["Propiedades", "Vehículos", "Servicios", "Productos", "Empleos", "Marketplace", "Yo busco"].map((label) => <span key={label}>{label}</span>)}
         </div>
         <nav className="top-actions">
           {profile ? null : <Link className="desktop-top-link" href="/cuenta">Mi cuenta</Link>}
@@ -2154,6 +2149,23 @@ function SiteFooter() {
   );
 }
 
+function FloatingPublishMenu() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+  const first = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    first.current?.focus();
+    const close = (event) => { if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); } };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+  return <>
+    <button ref={trigger} type="button" className="mobile-publish-fab" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-publish-options"><span aria-hidden="true">+</span> Publicar</button>
+    {open && <><button className="publish-options-backdrop" type="button" aria-label="Cerrar opciones" onClick={() => { setOpen(false); trigger.current?.focus(); }} /><div className="mobile-publish-options" id="mobile-publish-options" aria-label="Opciones de publicación"><div className="publish-options-head"><strong>Publicar en PanAvisos</strong><button type="button" aria-label="Cerrar opciones" onClick={() => { setOpen(false); trigger.current?.focus(); }}>×</button></div><Link ref={first} href="/publicar"><span aria-hidden="true">＋</span>Publicar anuncio</Link><Link href="/yo-busco"><span aria-hidden="true">⌕</span>Yo busco</Link><Link href="/publicar?categoria=servicios&operacion=Servicio"><span aria-hidden="true">◇</span>Anunciarme</Link></div></>}
+  </>;
+}
+
 function ListingCard({ listing, onSelect, now }) {
   const images = [...(listing.images || [])].sort((a,b) => a.position - b.position);
   const image = optimizeImageUrl(images[0]?.url, 640);
@@ -2167,14 +2179,15 @@ function ListingCard({ listing, onSelect, now }) {
         {image ? <img className="card-image" src={image} alt={title} width="640" height="640" loading="lazy" decoding="async" />
           : <div className={"card-image empty-image " + (listing.operation === "Busco" ? "search-card-image" : "")}>{isPlaceholder ? "Disponible" : listing.operation === "Busco" ? "BUSCO" : "PA"}</div>}
         {!isPlaceholder && isRecentListing(listing.created_at, now) ? <span className="listing-recency">Reciente</span> : null}
+        <span className="card-location" title={location}><span aria-hidden="true">⌖</span> {location || "Panamá"}</span>
         <span className="listing-condition" title={listingConditionLabel(listing)}>{listingConditionLabel(listing)}</span>
         {closed ? <span className={"small-status-ribbon " + listing.status}>{closed.short}</span> : null}
         {images.length > 1 ? <span className="image-count">{images.length} fotos</span> : null}
       </button>
       <div className="card-body">
         <span className="listing-card-price">{listing.operation === "Busco" ? listingPriceLabel(listing) : catalogPriceLabel(listing)}</span>
+        <span className="mobile-price-separator" aria-hidden="true">·</span>
         <button className="listing-title-button" type="button" title={title} aria-label={title} onClick={() => onSelect(listing)}>{title}</button>
-        <span className="card-location" title={location}><span aria-hidden="true">⌖</span> {location || "Panamá"}</span>
       </div>
     </article>
   );
@@ -2185,6 +2198,8 @@ function ListingDetail({ listing, profile, onClose }) {
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const touchStart = useRef(null);
   const images = [...(listing.images || [])].sort((a, b) => a.position - b.position);
   const image = optimizeImageUrl(images[activeImage]?.url, 1200);
   const isPlaceholder = Boolean(listing.is_placeholder);
@@ -2256,7 +2271,7 @@ function ListingDetail({ listing, profile, onClose }) {
           <button className="listing-back-button" type="button" onClick={onClose} aria-label="Volver al catálogo">
             <span aria-hidden="true" />
           </button>
-          <strong>{listing.title}</strong>
+          <img className="listing-mobile-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
           {!isPlaceholder ? (
             <button className="listing-header-share" type="button" onClick={shareListing}>
               {shared ? "Copiado" : "Compartir"}
@@ -2269,9 +2284,10 @@ function ListingDetail({ listing, profile, onClose }) {
           <button className="modal-close" type="button" onClick={onClose} aria-label="Cerrar">
             X
           </button>
-          <div className="gallery-stage">
-            {image ? <img src={image} alt={listing.title} decoding="async" /> : <div className={`empty-image gallery-empty ${listing.operation === "Busco" ? "search-card-image" : ""}`}>{listing.operation === "Busco" ? "BUSCO" : "A"}</div>}
+          <div className="gallery-stage" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) moveImage(delta < 0 ? 1 : -1); }}>
+            {image ? <button type="button" className="listing-photo-open" onClick={() => setLightboxOpen(true)} aria-label="Ver fotografía completa"><img src={image} alt={listing.title} decoding="async" /></button> : <div className={`empty-image gallery-empty ${listing.operation === "Busco" ? "search-card-image" : ""}`}>{listing.operation === "Busco" ? "BUSCO" : "A"}</div>}
             {closed ? <div className={`listing-status-ribbon ${listing.status}`}>{closed.ribbon}</div> : null}
+            {images.length > 0 && <span className="gallery-photo-count">{activeImage + 1} / {images.length}</span>}
             {images.length > 1 ? (
               <>
                 <button className="gallery-arrow prev" type="button" onClick={() => moveImage(-1)} aria-label="Imagen anterior">
@@ -2299,23 +2315,24 @@ function ListingDetail({ listing, profile, onClose }) {
             </div>
           ) : null}
         </section>
+        {lightboxOpen && <PhotoLightbox images={images} index={activeImage} title={listing.title} onMove={moveImage} onClose={() => setLightboxOpen(false)} />}
 
         <aside className="listing-info">
           <div className="listing-info-scroll">
+            <h2>{listing.title}</h2>
+            <PriceBlock listing={listing} large />
             {closed ? (
               <div className={`closed-listing-note ${listing.status}`}>
                 <strong>{closed.title}</strong>
                 <span>{closed.copy}</span>
               </div>
             ) : null}
-            <h2>{listing.title}</h2>
-            <PriceBlock listing={listing} large />
-            <p className="muted">Publicado en {listing.district}, {listing.province}</p>
+            <p className="muted listing-detail-location">⌖ {[listing.district, listing.province].filter(Boolean).join(", ") || "Panamá"} <span className="detail-condition">{listingConditionLabel(listing)}</span></p>
 
             <div className="detail-actions">
               {!isPlaceholder ? (
                 <button className="primary listing-message-action" type="button" onClick={openContactForm}>
-                  {listing.operation === "Busco" ? "Ofrecer una opción" : "Enviar mensaje"}
+                  {listing.operation === "Busco" ? "Ofrecer una opción" : "Contactar vendedor"}
                 </button>
               ) : null}
               {!isPlaceholder && whatsapp ? (
