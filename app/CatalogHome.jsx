@@ -51,6 +51,8 @@ const primaryCatalogGroups = [
   { key: "services", label: "Empleos y servicios" }
 ];
 
+const homeCatalogGroups = [{ key: "", label: "Todos" }, ...primaryCatalogGroups];
+
 const propertyTypes = ["Casa", "Apartamento", "Local comercial", "Oficina", "Bodega", "Terreno o lote", "Finca", "Otro"];
 
 function propertyDisplayType(listing) {
@@ -222,7 +224,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   const [data, setData] = useState({ categories: [], listings: [], banners: [] });
   const [selected, setSelected] = useState(null);
   const [selectedContact, setSelectedContact] = useState(false);
-  const [homeGroup, setHomeGroup] = useState("marketplace");
+  const [homeGroup, setHomeGroup] = useState("");
   const [clockNow, setClockNow] = useState(null);
   const [sortOrder, setSortOrder] = useState("recent");
   useEffect(() => {
@@ -814,7 +816,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           <section className="market-results">
             {section === "home" && (
               <nav className="catalog-section-selector" aria-label="Explorar anuncios">
-                {primaryCatalogGroups.map((group) => (
+                {homeCatalogGroups.map((group) => (
                   <button key={group.key} type="button" aria-pressed={homeGroup === group.key}
                     className={homeGroup === group.key ? "active" : ""}
                     onClick={() => chooseHomeGroup(group.key)}>
@@ -833,7 +835,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                       : sectionCopy.resultsTitle}
                 </strong>
                 {!loading && !catalogError ? <span className="muted"> - {listings.length} anuncios</span> : null}
-                {section === "home" && homeGroup && <button className="catalog-view-all" type="button" onClick={() => chooseHomeGroup("")}>Ver todos</button>}
               </div>
               <div className="listing-tools">
                  <CatalogLocationSelect className="mobile-location-toggle" value={catalogLocationValue} locating={locating} onChange={chooseCatalogLocation} />

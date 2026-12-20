@@ -394,9 +394,9 @@ html[data-theme='dark'] .home-header-search .home-keyword input::placeholder { c
   }
 }
 
-/* Three primary catalogue sections. Existing marketplace cards are untouched. */
+/* All listings and three primary catalogue sections. Existing cards are untouched. */
 html[data-theme] body header.home-topbar > .topbar-inner { padding-bottom: 12px !important; }
-.catalog-section-selector { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:4px; margin:0 0 13px; border:1px solid var(--catalog-line); background:var(--catalog-paper); border-radius:11px; }
+.catalog-section-selector { display:grid; grid-template-columns:minmax(75px,.52fr) repeat(3,minmax(0,1fr)); gap:5px; padding:4px; margin:0 0 13px; border:1px solid var(--catalog-line); background:var(--catalog-paper); border-radius:11px; }
 .catalog-section-selector > button { position:relative; display:flex; align-items:center; justify-content:center; min-width:0; min-height:45px; margin:0; padding:7px 6px; border:0; border-radius:8px; color:var(--catalog-ink); background:transparent; font:600 15px/1.2 var(--catalog-number-font); text-align:center; cursor:pointer; }
 .catalog-section-selector > button + button::before { content:""; position:absolute; left:-3px; top:10px; bottom:10px; width:1px; background:var(--catalog-line); pointer-events:none; }
 .catalog-section-selector > button:not(.active):hover { background:color-mix(in srgb,var(--catalog-ink) 5%,var(--catalog-paper)); }
@@ -438,8 +438,8 @@ html[data-theme='dark'] .property-result-actions > a[href^="https://wa.me"] { co
 .publish-three-groups .publish-category-search { min-width:0; }
 @media (max-width:760px) {
   html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner { grid-template-rows:auto auto !important; grid-template-areas:'brand actions' 'search search' !important; padding-bottom:8px !important; }
-  .catalog-section-selector { margin:7px 5px 7px; gap:3px; padding:3px; border-radius:9px; }
-  .catalog-section-selector > button { min-height:47px; padding:6px 3px; font-size:12.5px; line-height:1.15; }
+  .catalog-section-selector { grid-template-columns:minmax(46px,.56fr) repeat(3,minmax(0,1fr)); margin:7px 5px 7px; gap:3px; padding:3px; border-radius:9px; }
+  .catalog-section-selector > button { min-height:47px; padding:6px 3px; font-size:clamp(11px,3.2vw,12.5px); line-height:1.15; }
   .catalog-section-selector > button + button::before { left:-2px; top:9px; bottom:9px; }
   .catalog-result-heading { gap:4px; }
   .catalog-view-all { font-size:11px; min-height:28px; margin-left:auto; padding:3px 7px; }
