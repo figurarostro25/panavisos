@@ -9,7 +9,7 @@ import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib
 import ListingSocialLinks from "@/app/ListingSocialLinks";
 import { listingPriceLabel, money, provinces, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
-import { distanceInKm, nearestKnownLocation, searchAreaOptions } from "@/lib/locations";
+import { distanceInKm } from "@/lib/locations";
 import { completeOAuthRedirect, getSupabaseBrowser, hasSupabaseBrowserConfig } from "@/lib/supabaseBrowser";
 import { getAuthRedirectOrigin } from "@/lib/site";
 import { readCachedCategories, writeCachedCategories } from "@/lib/categoryCache";
@@ -61,16 +61,20 @@ function propertyDisplayType(listing) {
 }
 
 const catalogCacheKey = "panavisos-public-catalog-v1";
-const searchAreaCacheKey = "panavisos-search-area-v1";
+const provinceFilterCacheKey = "panavisos-catalog-province-v2";
+const nearbyOption = "__nearby__";
+const nearbyRadius = 25;
+const comarcaNames = new Set(["Guna Yala", "Ngabe-Bugle", "Embera-Wounaan"]);
+const provinceLabels = {
+  Chiriqui: "Chiriquí", Cocle: "Coclé", Colon: "Colón", Darien: "Darién",
+  Panama: "Panamá", "Panama Oeste": "Panamá Oeste",
+  "Ngabe-Bugle": "Ngäbe-Buglé", "Embera-Wounaan": "Emberá-Wounaan"
+};
 
 function listingMatchesSearchArea(listing, area) {
   if (!area) return true;
-
   const listingDistance = distanceInKm(area.lat, area.lng, listing.lat, listing.lng);
-  if (listingDistance != null) return listingDistance <= Number(area.radius || 100);
-
-  // Los anuncios anteriores a esta mejora siguen visibles por provincia.
-  return listing.province === area.province;
+  return listingDistance != null && listingDistance <= nearbyRadius;
 }
 const catalogRetryDelays = [0, 700, 1800];
 const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
@@ -237,7 +241,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   const [catalogError, setCatalogError] = useState(false);
   const [catalogReloadKey, setCatalogReloadKey] = useState(0);
   const [searchArea, setSearchArea] = useState(null);
-  const [searchAreaOpen, setSearchAreaOpen] = useState(false);
+  const locationRequest = useRef(0);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [footerVisible, setFooterVisible] = useState(false);
@@ -254,24 +258,12 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   }, [listingGroup]);
 
   useEffect(() => {
-    let hasSavedArea = false;
     try {
-      const saved = JSON.parse(window.localStorage.getItem(searchAreaCacheKey) || "null");
-      if (saved?.label && saved?.province) {
-        hasSavedArea = true;
-        setSearchArea(saved);
-      }
-    } catch {
-      window.localStorage.removeItem(searchAreaCacheKey);
-    }
-
-    if (hasSavedArea || !navigator.permissions?.query) return;
-    navigator.permissions
-      .query({ name: "geolocation" })
-      .then((permission) => {
-        if (permission.state === "granted") detectCurrentArea();
-      })
-      .catch(() => {});
+      const saved = window.localStorage.getItem(provinceFilterCacheKey);
+      if (provinces.includes(saved)) setFilters((current) => ({ ...current, province: saved }));
+      window.localStorage.removeItem("panavisos-search-area-v1");
+    } catch {}
+    return () => { locationRequest.current += 1; };
   }, []);
 
   useEffect(() => {
@@ -421,54 +413,57 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     setInquiryCount(0);
   }
 
-  function saveSearchArea(nextArea) {
-    setSearchArea(nextArea);
-    setFilters((current) => ({ ...current, province: "" }));
-    setLocationError("");
-    if (nextArea) {
-      window.localStorage.setItem(searchAreaCacheKey, JSON.stringify(nextArea));
-    } else {
-      window.localStorage.removeItem(searchAreaCacheKey);
+  function rememberProvince(province) {
+    try {
+      if (province) window.localStorage.setItem(provinceFilterCacheKey, province);
+      else window.localStorage.removeItem(provinceFilterCacheKey);
+    } catch {}
+  }
+
+  function chooseCatalogLocation(value) {
+    if (value === nearbyOption) {
+      detectCurrentArea();
+      return;
     }
+    locationRequest.current += 1;
+    setLocating(false);
+    setLocationError("");
+    setSearchArea(null);
+    setFilters((current) => ({ ...current, province: value }));
+    rememberProvince(value);
   }
 
   function clearAllFilters() {
+    chooseCatalogLocation("");
     setFilters(emptyFilters);
-    saveSearchArea(null);
   }
 
   function detectCurrentArea() {
     if (!navigator.geolocation) {
-      setLocationError("Tu navegador no permite detectar la ubicación. Puedes elegir una zona manualmente.");
+      setLocationError("No se pudo usar tu ubicación. Selecciona una provincia o comarca.");
       return;
     }
-
+    const request = ++locationRequest.current;
     setLocating(true);
     setLocationError("");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        const nearest = nearestKnownLocation(coords.latitude, coords.longitude);
-        const nextArea = {
-          key: nearest?.key || "device:current",
-          label: nearest?.label || "Tu ubicación actual",
-          province: nearest?.province || "Panama",
-          district: nearest?.district || "",
-          lat: Number(coords.latitude.toFixed(4)),
-          lng: Number(coords.longitude.toFixed(4)),
-          radius: Number(searchArea?.radius || 100),
-          source: "device"
-        };
-        saveSearchArea(nextArea);
-        setSearchAreaOpen(false);
+        if (request !== locationRequest.current) return;
+        setSearchArea({ lat: coords.latitude, lng: coords.longitude, radius: nearbyRadius });
+        setFilters((current) => ({ ...current, province: "" }));
+        rememberProvince("");
         setLocating(false);
       },
       () => {
-        setLocationError("No pudimos obtener tu ubicación. Elige la ciudad o provincia manualmente.");
+        if (request !== locationRequest.current) return;
+        setLocationError("No pudimos obtener tu ubicación. Elige una provincia o comarca.");
         setLocating(false);
       },
       { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 }
     );
   }
+
+  const catalogLocationValue = locating || searchArea ? nearbyOption : filters.province;
 
   const propertyCategories = useMemo(
     () => (data.categories || []).filter(isPropertyCategory),
@@ -541,7 +536,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
         (!filters.operation || (filters.operation === "Ofrezco" ? listing.operation !== "Busco" : listing.operation === filters.operation)) &&
         (!filters.condition || (filters.condition === "Usado" ? String(listing.item_condition || "").startsWith("Usado") : listing.item_condition === filters.condition)) &&
         (!filters.propertyType || propertyDisplayType(listing) === filters.propertyType) &&
-        (!filters.province || listing.province === filters.province) &&
+        (!filters.province || normalize(listing.province).trim() === normalize(filters.province).trim()) &&
         listingMatchesSearchArea(listing, searchArea) &&
         listingMatchesPriceFilter(listing, min, max)
       );
@@ -652,7 +647,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
         homeSearch={section === "home" ? (
           <form className="home-header-search" onSubmit={submitHeroSearch}>
             <label className="home-keyword"><span className="sr-only">Buscar anuncios</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input value={filters.q} onChange={(event) => setFilters((current) => ({...current, q: event.target.value}))} placeholder="¿Qué estás buscando?" /></label>
-            <button className="home-location" type="button" onClick={() => setSearchAreaOpen(true)}><span aria-hidden="true">⌖</span><span>{searchArea?.label || "Todo Panamá"}</span><span aria-hidden="true">⌄</span></button>
+            <CatalogLocationSelect className="home-location" value={catalogLocationValue} locating={locating} onChange={chooseCatalogLocation} />
             <button className="home-filter-button" type="button" onClick={() => setMobileFiltersOpen((current) => !current)} aria-expanded={mobileFiltersOpen} aria-controls="home-search-filters">Filtros{activeFilterCount ? ` (${activeFilterCount})` : ""}</button>
           </form>
         ) : null}
@@ -662,7 +657,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           <section className="home-extra-filters home-band" id="home-search-filters" aria-label="Filtros de anuncios">
             <div className="home-filter-heading"><strong>Filtros</strong><button type="button" onClick={() => setMobileFiltersOpen(false)}>Cerrar</button></div>
             <label className="field"><span>Categoría</span><select value={filters.category} onChange={(event) => setFilters((current) => ({...current, category: event.target.value}))}><option value="">Todas las categorías</option>{scopedCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-            <label className="field"><span>Provincia</span><select value={filters.province} onChange={(event) => { saveSearchArea(null); setFilters((current) => ({...current, province: event.target.value})); }}><option value="">Todas</option>{provinces.map((province) => <option key={province} value={province}>{province}</option>)}</select></label>
+            <label className="field"><span>Provincia o comarca</span><CatalogLocationSelect value={catalogLocationValue} locating={locating} onChange={chooseCatalogLocation} /></label>
             <label className="field"><span>Precio mínimo</span><input type="number" min="0" value={filters.min} onChange={(event) => setFilters((current) => ({...current, min: event.target.value}))} /></label>
             <label className="field"><span>Precio máximo</span><input type="number" min="0" value={filters.max} onChange={(event) => setFilters((current) => ({...current, max: event.target.value}))} /></label>
             <label className="field"><span>Orden</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recent">Recientes</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select></label>
@@ -719,13 +714,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
             </label>
             <div className="field search-area-field">
               <span>Ubicación</span>
-              <button className="search-area-button" type="button" onClick={() => setSearchAreaOpen(true)}>
-                <span className="search-area-pin" aria-hidden="true">●</span>
-                <span>
-                  <strong>{searchArea?.label || "Elegir zona"}</strong>
-                  <small>{searchArea ? `Radio de ${searchArea.radius} km` : "Todo Panamá"}</small>
-                </span>
-              </button>
+               <CatalogLocationSelect className="search-area-button" value={catalogLocationValue} locating={locating} onChange={chooseCatalogLocation} />
             </div>
             <div className="universal-search-actions">
               <button className="primary" type="submit">Buscar</button>
@@ -797,21 +786,8 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
               </select>
             </label>
             <label className="field">
-              <span>Provincia</span>
-              <select
-                value={filters.province}
-                onChange={(event) => {
-                  saveSearchArea(null);
-                  setFilters((current) => ({ ...current, province: event.target.value }));
-                }}
-              >
-                <option value="">Todas</option>
-                {provinces.map((province) => (
-                  <option key={province} value={province}>
-                    {province}
-                  </option>
-                ))}
-              </select>
+               <span>Provincia o comarca</span>
+               <CatalogLocationSelect value={catalogLocationValue} locating={locating} onChange={chooseCatalogLocation} />
             </label>
             <div className="field-row">
               <label className="field">
@@ -860,9 +836,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                 {section === "home" && homeGroup && <button className="catalog-view-all" type="button" onClick={() => chooseHomeGroup("")}>Ver todos</button>}
               </div>
               <div className="listing-tools">
-                <button className="mobile-location-toggle" type="button" onClick={() => setSearchAreaOpen(true)}>
-                  {searchArea ? `${searchArea.label} · ${searchArea.radius} km` : "Todo Panamá"}
-                </button>
+                 <CatalogLocationSelect className="mobile-location-toggle" value={catalogLocationValue} locating={locating} onChange={chooseCatalogLocation} />
                 <button
                   className="mobile-filter-toggle"
                   type="button"
@@ -878,6 +852,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                 </div>
               </div>
             </div>
+            {locationError ? <p className="catalog-location-status" role="status">{locationError}</p> : null}
             {section === "home" && homeGroup && (
               <div className="catalog-quick-filters" aria-label="Filtros de la sección">
                 {homeGroup === "properties" ? <>
@@ -969,7 +944,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
       </main>
 
       <SiteFooter />
-      {!footerVisible && !selected && !accountOpen && !searchAreaOpen && !mobileFiltersOpen ? (
+      {!footerVisible && !selected && !accountOpen && !mobileFiltersOpen ? (
         <FloatingPublishMenu />
       ) : null}
       {selected ? (
@@ -985,26 +960,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           onClose={() => setAccountOpen(false)}
           onLogout={logoutProfile}
           messageCount={inquiryCount}
-        />
-      ) : null}
-      {searchAreaOpen ? (
-        <SearchLocationDialog
-          current={searchArea}
-          locating={locating}
-          error={locationError}
-          onApply={(nextArea) => {
-            saveSearchArea(nextArea);
-            setSearchAreaOpen(false);
-          }}
-          onClear={() => {
-            saveSearchArea(null);
-            setSearchAreaOpen(false);
-          }}
-          onUseCurrent={detectCurrentArea}
-          onClose={() => {
-            setLocationError("");
-            setSearchAreaOpen(false);
-          }}
         />
       ) : null}
       {popupBanners.length ? <LeadPopup banners={popupBanners} /> : null}
@@ -1023,74 +978,18 @@ function ChristmasAnnouncement() {
   );
 }
 
-function SearchLocationDialog({ current, locating, error, onApply, onClear, onUseCurrent, onClose }) {
-  const [selectedKey, setSelectedKey] = useState(current?.key || "");
-  const [radius, setRadius] = useState(String(current?.radius || 100));
-
-  useEffect(() => {
-    function closeWithEscape(event) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", closeWithEscape);
-    return () => window.removeEventListener("keydown", closeWithEscape);
-  }, [onClose]);
-
-  function applyArea() {
-    const selectedArea = searchAreaOptions.find((location) => location.key === selectedKey);
-    if (!selectedArea) {
-      onClear();
-      return;
-    }
-    onApply({ ...selectedArea, radius: Number(radius), source: "manual" });
-  }
-
+function CatalogLocationSelect({ className = "", value, locating, onChange }) {
   return (
-    <div className="search-location-modal">
-      <button className="modal-backdrop" type="button" onClick={onClose} aria-label="Cerrar" />
-      <section className="search-location-dialog" role="dialog" aria-modal="true" aria-labelledby="search-location-title">
-        <div className="search-location-head">
-          <div>
-            <span className="eyebrow dark-eyebrow">Zona de búsqueda</span>
-            <h2 id="search-location-title">Buscar cerca de una ubicación</h2>
-          </div>
-          <button className="search-location-close" type="button" onClick={onClose} aria-label="Cerrar">X</button>
-        </div>
-
-        <button className="detect-location-button" type="button" onClick={onUseCurrent} disabled={locating}>
-          <span className="search-area-pin" aria-hidden="true">●</span>
-          {locating ? "Detectando ubicación..." : "Usar mi ubicación actual"}
-        </button>
-
-        <label className="field">
-          <span>Ciudad, localidad o provincia</span>
-          <select value={selectedKey} onChange={(event) => setSelectedKey(event.target.value)}>
-            <option value="">Todo Panamá</option>
-            {searchAreaOptions.map((location) => (
-              <option key={location.key} value={location.key}>{location.label}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className="field">
-          <span>Radio</span>
-          <select value={radius} onChange={(event) => setRadius(event.target.value)} disabled={!selectedKey}>
-            <option value="10">10 kilómetros</option>
-            <option value="25">25 kilómetros</option>
-            <option value="50">50 kilómetros</option>
-            <option value="100">100 kilómetros</option>
-            <option value="200">200 kilómetros</option>
-          </select>
-          <small>Comenzamos con 100 km para mostrar suficientes oportunidades mientras crece el catálogo.</small>
-        </label>
-
-        {error ? <p className="error search-location-error">{error}</p> : null}
-
-        <div className="search-location-actions">
-          <button className="secondary" type="button" onClick={onClear}>Todo Panamá</button>
-          <button className="primary" type="button" onClick={applyArea}>Aplicar zona</button>
-        </div>
-      </section>
-    </div>
+    <select className={`catalog-location-select ${className}`} aria-label="Filtrar por provincia o comarca" value={value} onChange={(event) => onChange(event.target.value)}>
+      <option value="">Todo Panamá</option>
+      <option value={nearbyOption}>{locating ? "Buscando ubicación..." : "Cerca de mí (25 km)"}</option>
+      <optgroup label="Provincias">
+        {provinces.filter((province) => !comarcaNames.has(province)).map((province) => <option key={province} value={province}>{provinceLabels[province] || province}</option>)}
+      </optgroup>
+      <optgroup label="Comarcas">
+        {provinces.filter((province) => comarcaNames.has(province)).map((province) => <option key={province} value={province}>{provinceLabels[province] || province}</option>)}
+      </optgroup>
+    </select>
   );
 }
 

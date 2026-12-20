@@ -476,3 +476,21 @@ html[data-theme] body .publish-workspace .publish-form select {
 @media (max-width:760px) {
   html[data-theme='dark'] body main.market-home .catalog-quick-filters select { color-scheme:dark; }
 }
+
+/* Direct location filter: native picker on phones and desktop. */
+select.catalog-location-select { appearance:auto !important; -webkit-appearance:menulist !important; background-image:none !important; cursor:pointer; min-width:0; max-width:100%; }
+select.catalog-location-select:focus-visible { outline:2px solid #159a8f; outline-offset:2px; }
+select.catalog-location-select.home-location { color-scheme:light; max-width:185px; padding-right:7px; }
+select.catalog-location-select.search-area-button { display:block; width:100%; }
+.catalog-location-status { margin:5px 6px 9px; font-size:13px; line-height:1.4; color:var(--catalog-muted,#63716f); }
+@media (max-width:760px) {
+  html[data-theme] body main.home-market-home .market-results .listing-tools > select.catalog-location-select.mobile-location-toggle {
+    display:block !important; flex:0 1 auto; width:auto; max-width:68% !important; height:38px !important; min-height:38px !important;
+    padding:5px 9px !important; border:1px solid var(--pa-mobile-line) !important; border-radius:9px !important;
+    background:var(--pa-mobile-surface) !important; color:var(--pa-mobile-ink) !important; font-size:13px !important;
+  }
+  html[data-theme] body main.home-market-home .market-results .listing-tools > select.catalog-location-select.mobile-location-toggle::before,
+  html[data-theme] body main.home-market-home .market-results .listing-tools > select.catalog-location-select.mobile-location-toggle::after { content:none !important; }
+  html[data-theme='dark'] body main.home-market-home .catalog-location-select { color-scheme:dark; }
+  html[data-theme='light'] body main.home-market-home .catalog-location-select { color-scheme:light; }
+}
