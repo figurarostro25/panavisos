@@ -15,7 +15,7 @@ const html=`<!doctype html><html lang="es"><head><meta name="viewport" content="
 <section class="panel"><input id="admin-title" placeholder="Título"><input id="admin-email" type="email"><input id="admin-price" type="number"><textarea id="admin-desc" placeholder="Descripción"></textarea><select id="admin-status"><option>Activo</option></select></section>
 </body></html>`;
 
-function rgb(s){const m=s.match(/[\\d.]+/g);if(!m||m.length<3)throw new Error('Unrecognized color '+s);return m.slice(0,3).map(Number)}
+function rgb(s){const m=s.match(/[0-9.]+/g);if(!m||m.length<3)throw new Error('Unrecognized color '+s);return m.slice(0,3).map(Number)}
 function lum(s){return rgb(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
 function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 const controls='input:not([type=checkbox],[type=radio],[type=file],[type=hidden]),textarea,select';
