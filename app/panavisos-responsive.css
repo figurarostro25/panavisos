@@ -623,14 +623,16 @@ html body input:-webkit-autofill {
 }
 
 
-/* Only the main publish action in the signed-in account menu. */
-html body .account-menu-dialog .account-actions > a.primary[href="/publicar"] {
+/* WhatsApp action in the catalogue viewer and the shared listing page. */
+html body .listing-modal .detail-actions > a.primary.whatsapp-contact-action,
+html body .public-detail-page .share-actions > a.primary.whatsapp-contact-action {
   color: #fff !important;
   background: #11834d !important;
   border-color: #0c7041 !important;
   box-shadow: 0 5px 12px rgba(17, 131, 77, .16);
 }
-html body .account-menu-dialog .account-actions > a.primary[href="/publicar"]:hover {
+html body .listing-modal .detail-actions > a.primary.whatsapp-contact-action:hover,
+html body .public-detail-page .share-actions > a.primary.whatsapp-contact-action:hover {
   background: #0c7041 !important;
   border-color: #0a6038 !important;
 }
