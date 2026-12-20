@@ -2922,7 +2922,7 @@ textarea:focus {
   }
 
   .publish-form {
-    padding: 14px 14px 88px;
+    padding: 14px;
   }
 
   .publish-category-chooser {
@@ -7924,7 +7924,7 @@ button:disabled {
 .publish-form {
   height: calc(100vh - 68px);
   overflow: auto;
-  padding: 18px 18px 98px;
+  padding: 18px;
   border-right: 1px solid var(--line);
   background: #fff;
 }
@@ -8267,16 +8267,15 @@ button:disabled {
 }
 
 .publish-bottom-bar {
-  position: sticky;
-  bottom: 0;
+  /* Keep navigation after the current step, never over inputs or textareas. */
+  position: static;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
-  margin: 18px -18px 0;
-  padding: 12px 18px 18px;
+  margin: 18px 0 0;
+  padding: 12px 0 0;
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
 }
 
 .publish-bottom-bar button {
