@@ -1,0 +1,24 @@
+name: Prueba categorías de portada
+on:
+  push:
+    branches: [home-todos-categorias]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - working-directory: .github/home-catalog-check
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          npm run dev -- --hostname 127.0.0.1 > /tmp/panavisos-test.log 2>&1 &
+          for attempt in $(seq 1 60); do if curl -fsS http://127.0.0.1:3000/ -o /dev/null; then break; fi; sleep 2; done
+          node .github/home-catalog-check/check.mjs || (cat /tmp/panavisos-test.log; exit 1)
