@@ -554,3 +554,70 @@ html body input:-webkit-autofill {
   caret-color: var(--pa-field-ink);
   box-shadow: 0 0 0 1000px var(--pa-field-bg) inset;
 }
+
+
+/* Reuse the desktop catalogue viewer proportions on the standalone listing.
+   Keep the public URL, header, related ads and all mobile rules unchanged. */
+@media (min-width: 901px) {
+  .public-detail-page > .miniweb-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(360px, .6fr);
+    grid-template-rows: minmax(0, 1fr);
+    width: min(100%, 1180px);
+    max-width: 1180px;
+    height: min(92vh, calc(100vh - 112px));
+    height: min(92dvh, calc(100dvh - 112px));
+    min-height: 320px;
+  }
+  .public-detail-page > .miniweb-layout > .miniweb-gallery {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: #101418;
+  }
+  .public-detail-page .miniweb-gallery > .miniweb-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 0;
+    overflow: hidden;
+    background: #101418;
+  }
+  .public-detail-page .miniweb-stage > .listing-photo-open {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .public-detail-page .miniweb-stage > .listing-photo-open > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 76vh;
+    object-fit: contain;
+    object-position: center;
+  }
+  .public-detail-page .miniweb-gallery > .gallery-thumbs {
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: safe center;
+    overflow-x: auto;
+  }
+  .public-detail-page .miniweb-gallery > .gallery-thumbs > button {
+    flex: 0 0 58px;
+  }
+  .public-detail-page > .miniweb-layout > .miniweb-info {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    gap: 14px;
+    padding: 24px;
+  }
+  .public-detail-page .miniweb-info h1 {
+    font-size: 1.55rem;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+}

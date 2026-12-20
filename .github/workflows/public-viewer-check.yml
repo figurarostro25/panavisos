@@ -1,0 +1,19 @@
+name: Prueba visor público PanAvisos
+on:
+  push:
+    branches: [fix-visor-enlace-publico]
+permissions:
+  contents: read
+jobs:
+  viewer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: .github/public-viewer-check
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: node .github/public-viewer-check/check.mjs
