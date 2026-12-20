@@ -19,6 +19,8 @@ function rgb(s){const m=s.match(/[0-9.]+/g);if(!m||m.length<3)throw new Error('U
 function lum(s){return rgb(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
 function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 const controls='input:not([type=checkbox],[type=radio],[type=file],[type=hidden]),textarea,select';
+const failures=[];
+const check=(ok,msg)=>{if(!ok)failures.push(msg)};
 for(const [engine,kind] of [[chromium,'Chromium'],[webkit,'WebKit']]){
   const browser=await engine.launch({headless:true});
   try{
@@ -37,23 +39,25 @@ for(const [engine,kind] of [[chromium,'Chromium'],[webkit,'WebKit']]){
         }));
         for(const r of results.filter(r=>r.visible)){
           const context=kind+' '+width+' '+theme+' '+r.id+' '+JSON.stringify(r);
-          assert(ratio(r.fg,r.bg)>=4.5,'Text contrast '+context);
-          assert(ratio(r.fill,r.bg)>=4.5,'Text fill contrast '+context);
-          assert(ratio(r.caret,r.bg)>=4.5,'Caret contrast '+context);
-          if(r.ph){assert(ratio(r.ph,r.bg)>=4.5,'Placeholder contrast '+context);assert(ratio(r.phFill,r.bg)>=4.5,'Placeholder fill '+context);}
+          check(ratio(r.fg,r.bg)>=4.5,'Text contrast '+context);
+          check(ratio(r.fill,r.bg)>=4.5,'Text fill contrast '+context);
+          check(ratio(r.caret,r.bg)>=4.5,'Caret contrast '+context);
+          if(r.ph){check(ratio(r.ph,r.bg)>=4.5,'Placeholder contrast '+context);check(ratio(r.phFill,r.bg)>=4.5,'Placeholder fill '+context);}
         }
         const publish=results.filter(r=>r.id.startsWith('publish-'));
         for(const r of publish){assert(theme==='light'?lum(r.bg)>.9:lum(r.bg)<.1,'Mixed publishing field theme: '+JSON.stringify(r));}
         assert.equal(results.find(r=>r.id==='publish-title').scheme.includes(theme),true);
-        console.log('PASS '+kind+' '+width+'px '+theme+': '+results.filter(r=>r.visible).length+' visible controls, text/caret/placeholder contrast and entered title');
+        console.log('CHECK '+kind+' '+width+'px '+theme+': '+results.filter(r=>r.visible).length+' visible controls, text/caret/placeholder contrast and entered title');
         // No theme yet: the form must still use a consistent light palette on dark OS.
         if(theme==='light'){
           await page.evaluate(()=>delete document.documentElement.dataset.theme);
           const cs=await page.locator('#publish-title').evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.webkitTextFillColor,s.backgroundColor,s.colorScheme]});
-          assert(ratio(cs[1],cs[2])>=4.5&&cs[3].includes('light'),'Initial paint contrast');
+          check(ratio(cs[1],cs[2])>=4.5&&cs[3].includes('light'),'Initial paint contrast');
         }
         await page.close();
       }
     }
   }finally{await browser.close()}
 }
+
+assert.equal(failures.length,0,failures.join('\n'));console.log('PASS ALL contrast checks');

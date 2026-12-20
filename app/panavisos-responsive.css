@@ -350,7 +350,7 @@ html[data-theme='dark'] .home-header-search .home-keyword input::placeholder { c
   html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .top-actions > .mobile-menu-button { background: var(--pa-mobile-controls) !important; border-color: var(--pa-mobile-line) !important; color: var(--pa-mobile-ink) !important; }
   html[data-theme] body header.marketplace-topbar.home-topbar .top-actions .mobile-menu-button span { background: var(--pa-mobile-ink) !important; }
   html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input { background: var(--pa-mobile-search) !important; color: var(--pa-mobile-ink) !important; border-color: var(--pa-mobile-line) !important; }
-  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input::placeholder { color: var(--pa-mobile-muted) !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input::placeholder { color: var(--pa-field-muted) !important; }
   html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword svg { stroke: var(--pa-mobile-ink) !important; }
   html[data-theme] body main.home-market-home { background: var(--pa-mobile-base) !important; color: var(--pa-mobile-ink) !important; }
   html[data-theme] body main.home-market-home .home-campaigns.hero-banner-band { background: var(--pa-mobile-surface) !important; }
@@ -522,6 +522,9 @@ html[data-theme='dark'] {
     --pa-field-bg: var(--pa-mobile-search);
     --pa-field-ink: var(--pa-mobile-ink);
     --pa-field-muted: var(--pa-mobile-muted);
+  }
+  html[data-theme='light'] .home-topbar .home-header-search {
+    --pa-field-muted: #56635f;
   }
 }
 html body :is(
