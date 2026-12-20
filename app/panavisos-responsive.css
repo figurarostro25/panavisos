@@ -621,3 +621,16 @@ html body input:-webkit-autofill {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Only the main publish action in the signed-in account menu. */
+html body .account-menu-dialog .account-actions > a.primary[href="/publicar"] {
+  color: #fff !important;
+  background: #11834d !important;
+  border-color: #0c7041 !important;
+  box-shadow: 0 5px 12px rgba(17, 131, 77, .16);
+}
+html body .account-menu-dialog .account-actions > a.primary[href="/publicar"]:hover {
+  background: #0c7041 !important;
+  border-color: #0a6038 !important;
+}
