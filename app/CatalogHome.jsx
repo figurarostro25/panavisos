@@ -218,7 +218,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   const [data, setData] = useState({ categories: [], listings: [], banners: [] });
   const [selected, setSelected] = useState(null);
   const [selectedContact, setSelectedContact] = useState(false);
-  const [homeGroup, setHomeGroup] = useState("");
+  const [homeGroup, setHomeGroup] = useState("marketplace");
   const [clockNow, setClockNow] = useState(null);
   const [sortOrder, setSortOrder] = useState("recent");
   useEffect(() => {
