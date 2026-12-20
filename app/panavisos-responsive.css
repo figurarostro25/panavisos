@@ -466,9 +466,6 @@ html[data-theme='dark'] .property-result-actions > a[href^="https://wa.me"] { co
 html[data-theme] body main.market-home .catalog-quick-filters select {
   background:var(--catalog-paper) !important; color:var(--catalog-ink) !important; border-color:var(--catalog-line) !important; color-scheme:light;
 }
-html[data-theme] body .publish-workspace .publish-form select {
-  color:#14212c !important; background-color:#fff !important; border-color:#b8cbd3 !important; color-scheme:light;
-}
 @media (min-width:761px) {
   .property-result-card { grid-template-columns:minmax(210px,min(27%,320px)) minmax(0,1fr); }
   .property-result-location,.property-result-description { font-size:14px; }
@@ -493,4 +490,64 @@ select.catalog-location-select.search-area-button { display:block; width:100%; }
   html[data-theme] body main.home-market-home .market-results .listing-tools > select.catalog-location-select.mobile-location-toggle::after { content:none !important; }
   html[data-theme='dark'] body main.home-market-home .catalog-location-select { color-scheme:dark; }
   html[data-theme='light'] body main.home-market-home .catalog-location-select { color-scheme:light; }
+}
+
+/* Editable controls: keep ink, fill, caret and native browser palette in sync.
+   In particular, an explicitly white field must never inherit white system text. */
+:root {
+  --pa-field-bg: #fff;
+  --pa-field-ink: #17212b;
+  --pa-field-muted: #596674;
+  --pa-field-scheme: only light;
+}
+html:not([data-theme='dark']) { color-scheme: only light; }
+html[data-theme='dark'] {
+  --pa-field-bg: #1c2026;
+  --pa-field-ink: #f0f2f5;
+  --pa-field-muted: #a6afb9;
+  --pa-field-scheme: dark;
+}
+/* Desktop home intentionally retains a light catalogue and search header. */
+@media (min-width: 761px) {
+  html[data-theme='dark'] .home-topbar .home-header-search,
+  html[data-theme='dark'] .home-market-home .market-layout {
+    --pa-field-bg: #fff;
+    --pa-field-ink: #17212b;
+    --pa-field-muted: #596674;
+    --pa-field-scheme: only light;
+  }
+}
+@media (max-width: 760px) {
+  html[data-theme] .home-topbar .home-header-search {
+    --pa-field-bg: var(--pa-mobile-search);
+    --pa-field-ink: var(--pa-mobile-ink);
+    --pa-field-muted: var(--pa-mobile-muted);
+  }
+}
+html body :is(
+  input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image],[type=hidden]),
+  select,
+  textarea
+) {
+  color: var(--pa-field-ink) !important;
+  background-color: var(--pa-field-bg) !important;
+  -webkit-text-fill-color: currentColor !important;
+  caret-color: currentColor;
+  color-scheme: var(--pa-field-scheme) !important;
+}
+html body :is(input, textarea)::placeholder,
+html[data-theme] body :is(input, textarea)::placeholder {
+  color: var(--pa-field-muted) !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1;
+}
+html body select :is(option,optgroup) {
+  color: inherit;
+  background-color: inherit;
+}
+/* Autofill must not reintroduce white text on the browser's pale fill. */
+html body input:-webkit-autofill {
+  -webkit-text-fill-color: var(--pa-field-ink) !important;
+  caret-color: var(--pa-field-ink);
+  box-shadow: 0 0 0 1000px var(--pa-field-bg) inset;
 }

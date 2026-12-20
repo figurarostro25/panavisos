@@ -1,0 +1,20 @@
+name: Contraste de formularios PanAvisos
+on:
+  push:
+    branches: [fix-contraste-formularios]
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browsers
+        working-directory: .github/contrast-check
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium webkit
+      - run: node .github/contrast-check/check.mjs
