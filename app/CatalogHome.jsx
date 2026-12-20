@@ -15,6 +15,7 @@ import { getAuthRedirectOrigin } from "@/lib/site";
 import { readCachedCategories, writeCachedCategories } from "@/lib/categoryCache";
 import {
   catalogSectionCopy,
+  catalogGroupFor,
   isPropertyCategory,
   isPropertyListing,
   isServiceCategory
@@ -33,20 +34,31 @@ const categoryLooks = {
   "estetica-integral": { icon: "ES", label: "Belleza, bienestar y cuidado" }
 };
 
-const headerCategoryGroups = [
-  { label: "Bienes raíces", terms: ["bienes", "propiedades", "inmuebles"] },
-  { label: "Servicios", terms: ["empleo", "servicio", "profesional", "trabajo"] },
-  { label: "Productos", terms: ["auto", "vehiculo", "carro", "moto", "producto", "marketplace"] },
-  { label: "Hojas de Vida", terms: ["hoja", "curriculum", "cv"] }
-];
-
 const emptyFilters = {
   q: "",
   category: "",
   province: "",
   min: "",
-  max: ""
+  max: "",
+  operation: "",
+  condition: "",
+  propertyType: ""
 };
+
+const primaryCatalogGroups = [
+  { key: "properties", label: "Propiedades" },
+  { key: "marketplace", label: "Marketplace" },
+  { key: "services", label: "Empleos y servicios" }
+];
+
+const propertyTypes = ["Casa", "Apartamento", "Local comercial", "Oficina", "Bodega", "Terreno o lote", "Finca", "Otro"];
+
+function propertyDisplayType(listing) {
+  if (listing.property_type) return listing.property_type;
+  if (listing.category?.slug === "terrenos-lotes") return "Terreno o lote";
+  if (listing.category?.slug === "locales-comerciales") return "Local comercial";
+  return "";
+}
 
 const catalogCacheKey = "panavisos-public-catalog-v1";
 const searchAreaCacheKey = "panavisos-search-area-v1";
@@ -205,6 +217,8 @@ const demoOverflowBanners = [
 export function CatalogHome({ section = "home", initialListingGroup = "", initialCategorySlug }) {
   const [data, setData] = useState({ categories: [], listings: [], banners: [] });
   const [selected, setSelected] = useState(null);
+  const [selectedContact, setSelectedContact] = useState(false);
+  const [homeGroup, setHomeGroup] = useState("");
   const [clockNow, setClockNow] = useState(null);
   const [sortOrder, setSortOrder] = useState("recent");
   useEffect(() => {
@@ -228,6 +242,8 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   const [locationError, setLocationError] = useState("");
   const [footerVisible, setFooterVisible] = useState(false);
   const listingGroup = initialListingGroup === "servicios" ? "servicios" : "";
+  const activeGroup = section === "home" ? homeGroup : section === "properties" ? "properties" : listingGroup === "servicios" ? "services" : "marketplace";
+  const propertyView = activeGroup === "properties";
   const previousListingGroup = useRef(listingGroup);
   const sectionCopy = catalogSectionCopy(section);
 
@@ -475,14 +491,9 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     const neededSlots = Math.max(0, 12 - realListings.length);
     return [...realListings, ...demoListings.slice(0, neededSlots)];
   }, [data.listings, demoListings]);
-  const scopedCategories =
-    section === "properties"
-      ? propertyCategories
-      : section === "marketplace"
-        ? listingGroup === "servicios"
-          ? serviceCategories
-          : marketplaceCategories
-        : data.categories || [];
+  const scopedCategories = activeGroup === "properties" ? propertyCategories :
+    activeGroup === "services" ? serviceCategories :
+    activeGroup === "marketplace" ? marketplaceCategories : data.categories || [];
   const propertyListings = useMemo(
     () => catalogListings.filter(isPropertyListing),
     [catalogListings]
@@ -507,21 +518,17 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
       return;
     }
     const category = data.categories.find((item) => item.slug === categorySlug);
+    if (section === "home" && category) setHomeGroup(catalogGroupFor(category));
     setFilters((current) => ({ ...current, category: category?.id || "" }));
-  }, [data.categories, initialCategorySlug]);
+  }, [data.categories, initialCategorySlug, section]);
 
   const listings = useMemo(() => {
     const q = normalize(filters.q);
     const min = Number(filters.min || 0);
     const max = Number(filters.max || Number.MAX_SAFE_INTEGER);
-    const sourceListings =
-      section === "properties"
-        ? propertyListings
-        : section === "marketplace"
-          ? listingGroup === "servicios"
-            ? serviceListings
-            : marketplaceListings
-          : catalogListings;
+    const sourceListings = activeGroup === "properties" ? propertyListings :
+      activeGroup === "services" ? serviceListings :
+      activeGroup === "marketplace" ? marketplaceListings : catalogListings;
 
     return sourceListings.filter((listing) => {
       const searchText = normalize(
@@ -531,12 +538,15 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
       return (
         (!q || searchText.includes(q)) &&
         (!filters.category || listing.category_id === filters.category) &&
+        (!filters.operation || (filters.operation === "Ofrezco" ? listing.operation !== "Busco" : listing.operation === filters.operation)) &&
+        (!filters.condition || (filters.condition === "Usado" ? String(listing.item_condition || "").startsWith("Usado") : listing.item_condition === filters.condition)) &&
+        (!filters.propertyType || propertyDisplayType(listing) === filters.propertyType) &&
         (!filters.province || listing.province === filters.province) &&
         listingMatchesSearchArea(listing, searchArea) &&
         listingMatchesPriceFilter(listing, min, max)
       );
     });
-  }, [catalogListings, filters, listingGroup, marketplaceListings, propertyListings, searchArea, section, serviceListings]);
+  }, [catalogListings, filters, activeGroup, marketplaceListings, propertyListings, searchArea, serviceListings]);
 
   const orderedListings = [...listings].sort((a,b) => {
     if (sortOrder === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
@@ -592,6 +602,20 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     document.getElementById("anuncios")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function chooseHomeGroup(group) {
+    setHomeGroup(group);
+    setFilters((current) => ({ ...current, category: "", operation: "", condition: "", propertyType: "" }));
+    setMobileFiltersOpen(false);
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      window.requestAnimationFrame(() => document.getElementById("anuncios")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }
+
+  function openListing(listing, contact = false) {
+    setSelectedContact(contact);
+    setSelected(listing);
+  }
+
   function submitHeroSearch(event) {
     event.preventDefault();
     setMobileFiltersOpen(false);
@@ -620,7 +644,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
       {section === "home" ? <ChristmasAnnouncement /> : null}
       <Topbar
         profile={profile}
-        categories={data.categories || []}
         section={section}
         accountOpen={accountOpen}
         inquiryCount={inquiryCount}
@@ -714,21 +737,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
             </div>
           </form>
         </section>}
-
-        {section === "home" ? (
-          <div className="mobile-home-category-directory" aria-hidden="true">
-            <CategoryDirectory
-              title="Explora categorías"
-              description="Encuentra rápidamente lo que necesitas."
-              categories={scopedCategories}
-              listings={catalogListings}
-              categoryImages={categoryImages}
-              totalCategoryImage={totalCategoryImage}
-              activeCategory={filters.category}
-              onSelect={applyCategory}
-            />
-          </div>
-        ) : null}
 
         {section !== "home" && !(section === "marketplace" && listingGroup === "servicios") ? (
           <CategoryDirectory
@@ -828,16 +836,28 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
 
 
           <section className="market-results">
+            {section === "home" && (
+              <nav className="catalog-section-selector" aria-label="Explorar anuncios">
+                {primaryCatalogGroups.map((group) => (
+                  <button key={group.key} type="button" aria-pressed={homeGroup === group.key}
+                    className={homeGroup === group.key ? "active" : ""}
+                    onClick={() => chooseHomeGroup(group.key)}>
+                    {group.label}
+                  </button>
+                ))}
+              </nav>
+            )}
             <div className="toolbar">
-              <div>
+              <div className="catalog-result-heading">
                 <strong>
                   {section === "home"
-                    ? "Anuncios disponibles"
+                    ? (primaryCatalogGroups.find((group) => group.key === homeGroup)?.label || "Anuncios disponibles")
                     : section === "marketplace" && listingGroup === "servicios"
                       ? "Servicios y empleos"
                       : sectionCopy.resultsTitle}
                 </strong>
                 {!loading && !catalogError ? <span className="muted"> - {listings.length} anuncios</span> : null}
+                {section === "home" && homeGroup && <button className="catalog-view-all" type="button" onClick={() => chooseHomeGroup("")}>Ver todos</button>}
               </div>
               <div className="listing-tools">
                 <button className="mobile-location-toggle" type="button" onClick={() => setSearchAreaOpen(true)}>
@@ -853,12 +873,34 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                   Filtros{activeFilterCount ? ` (${activeFilterCount})` : ""}
                 </button>
                 <div className="facts">
-                  {section === "home" && <label className="catalog-category"><span className="sr-only">Categoría</span><select value={filters.category} onChange={(event) => setFilters((current) => ({...current, category: event.target.value}))}><option value="">Todas las categorías</option>{scopedCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>}
                   <label className="catalog-sort"><span className="sr-only">Ordenar anuncios</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recent">Recientes</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select></label>
                   <span className="fact">Contacto directo</span>
                 </div>
               </div>
             </div>
+            {section === "home" && homeGroup && (
+              <div className="catalog-quick-filters" aria-label="Filtros de la sección">
+                {homeGroup === "properties" ? <>
+                  <select aria-label="Operación inmobiliaria" value={filters.operation} onChange={(event) => setFilters((current) => ({...current, operation: event.target.value}))}>
+                    <option value="">Todas las operaciones</option><option>Venta</option><option>Alquiler</option><option>Busco</option>
+                  </select>
+                  <select aria-label="Tipo de propiedad" value={filters.propertyType} onChange={(event) => setFilters((current) => ({...current, propertyType: event.target.value}))}>
+                    <option value="">Tipo de propiedad</option>{propertyTypes.map((type) => <option key={type}>{type}</option>)}
+                  </select>
+                </> : homeGroup === "marketplace" ? (
+                  <select aria-label="Estado del artículo" value={filters.condition} onChange={(event) => setFilters((current) => ({...current, condition: event.target.value}))}>
+                    <option value="">Todos los estados</option><option>Nuevo</option><option>Usado</option>
+                  </select>
+                ) : (
+                  <select aria-label="Tipo de oportunidad" value={filters.operation} onChange={(event) => setFilters((current) => ({...current, operation: event.target.value}))}>
+                    <option value="">Todas las oportunidades</option><option>Ofrezco</option><option>Busco</option>
+                  </select>
+                )}
+                {homeGroup !== "properties" && <select aria-label="Categoría de anuncios" value={filters.category} onChange={(event) => setFilters((current) => ({...current, category: event.target.value}))}>
+                  <option value="">Todas las categorías</option>{scopedCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                </select>}
+              </div>
+            )}
 
             {catalogError ? (
               section === "marketplace" && listingGroup === "servicios" ? (
@@ -887,9 +929,11 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                       : "Todavía no hay anuncios con esos filtros."}
                   </div>
                 ) : (
-                  <div className="grid listing-feed-grid">
+                  <div className={`grid listing-feed-grid ${propertyView ? "property-feed-grid" : ""}`}>
                     {orderedListings.flatMap((listing, index) => {
-                      const card = <ListingCard key={listing.id} listing={listing} onSelect={setSelected} now={clockNow} />;
+                      const card = propertyView
+                        ? <PropertyListingCard key={listing.id} listing={listing} onSelect={openListing} now={clockNow} />
+                        : <ListingCard key={listing.id} listing={listing} onSelect={openListing} now={clockNow} />;
                       const number = index + 1;
                       if (section === "home" && number < orderedListings.length && number >= 4 && (number - 4) % 8 === 0) {
                         return [card, <ServiceCarousel key={`opportunity-${number}`} variant="feed" initialIndex={(number - 4) / 8} />];
@@ -902,22 +946,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
             ) : null}
           </section>
         </section>
-
-        {section === "home" ? (
-          <div className="desktop-home-category-directory">
-            <CategoryDirectory
-              title="Todas las categorías"
-              description="Explora el directorio completo de anuncios disponibles en Panamá."
-              categories={scopedCategories}
-              listings={catalogListings}
-              categoryImages={categoryImages}
-              totalCategoryImage={totalCategoryImage}
-              activeCategory={filters.category}
-              onSelect={applyCategory}
-              directory
-            />
-          </div>
-        ) : null}
 
         {section === "home" ? <SearchRequestBand /> : null}
 
@@ -948,7 +976,8 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
         <ListingDetail
           listing={selected}
           profile={profile}
-          onClose={() => setSelected(null)}
+          initialContact={selectedContact}
+          onClose={() => { setSelected(null); setSelectedContact(false); }}
         />
       ) : null}
       {accountOpen ? (
@@ -1445,19 +1474,9 @@ function CategoryDirectory({
   );
 }
 
-function Topbar({ profile, categories = [], section, accountOpen, inquiryCount = 0, onOpenAccount, onLogout, homeSearch }) {
+function Topbar({ profile, section, accountOpen, inquiryCount = 0, onOpenAccount, onLogout, homeSearch }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const menuCategories = headerCategoryGroups
-    .map((group) => {
-      const category = categories.find((item) => {
-        const haystack = normalize(`${item.slug} ${item.name}`);
-        return group.terms.some((term) => haystack.includes(normalize(term)));
-      });
-      return category ? { ...group, category } : null;
-    })
-    .filter(Boolean);
-
   useEffect(() => {
     const updateHeader = () => setScrolled(window.scrollY > 130);
     updateHeader();
@@ -1477,9 +1496,9 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
           <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
         </Link>
         {homeSearch}
-        <div className="main-menu" aria-label="Categorías principales">
-          {["Propiedades", "Vehículos", "Servicios", "Productos", "Empleos", "Marketplace", "Yo busco"].map((label) => <span key={label}>{label}</span>)}
-        </div>
+        {section !== "home" && <div className="main-menu" aria-label="Categorías principales">
+          {primaryCatalogGroups.map((group) => <span key={group.key}>{group.label}</span>)}
+        </div>}
         <nav className="top-actions">
           {profile ? null : <Link className="desktop-top-link" href="/cuenta">Mi cuenta</Link>}
           {profile ? <NotificationLink count={inquiryCount} /> : null}
@@ -1551,16 +1570,8 @@ function Topbar({ profile, categories = [], section, accountOpen, inquiryCount =
         <nav aria-label="Menú móvil">
           <Link href="/" onClick={() => setMenuOpen(false)}>Inicio</Link>
           <Link href="/propiedades" onClick={() => setMenuOpen(false)}>Propiedades</Link>
-          {menuCategories.filter((item) => !isPropertyCategory(item.category)).map((item) => (
-            <Link
-              key={item.label}
-              href={`/marketplace?categoria=${item.category.slug}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
           <Link href="/marketplace" onClick={() => setMenuOpen(false)}>Marketplace</Link>
+          <Link href="/marketplace?grupo=servicios" onClick={() => setMenuOpen(false)}>Empleos y servicios</Link>
           <a href="#anuncios" onClick={() => setMenuOpen(false)}>Anuncios</a>
           <Link href="/yo-busco" onClick={() => setMenuOpen(false)}>Yo busco</Link>
           <Link href="/contacto" onClick={() => setMenuOpen(false)}>Contacto</Link>
@@ -2123,6 +2134,7 @@ function SiteFooter() {
           <strong>Explorar</strong>
           <Link href="/propiedades">Propiedades</Link>
           <Link href="/marketplace">Marketplace</Link>
+          <Link href="/marketplace?grupo=servicios">Empleos y servicios</Link>
           <Link href="/yo-busco">Yo busco</Link>
           <a href="/#anuncios">Últimos anuncios</a>
         </nav>
@@ -2170,7 +2182,7 @@ function FloatingPublishMenu() {
   }, [open]);
   return <>
     <button ref={trigger} type="button" className="mobile-publish-fab" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-publish-options"><span aria-hidden="true">+</span> Publicar</button>
-    {open && <><button className="publish-options-backdrop" type="button" aria-label="Cerrar opciones" onClick={() => { setOpen(false); trigger.current?.focus(); }} /><div className="mobile-publish-options" id="mobile-publish-options" aria-label="Opciones de publicación"><div className="publish-options-head"><strong>Publicar en PanAvisos</strong><button type="button" aria-label="Cerrar opciones" onClick={() => { setOpen(false); trigger.current?.focus(); }}>×</button></div><Link ref={first} href="/publicar"><span aria-hidden="true">＋</span>Publicar anuncio</Link><Link href="/yo-busco"><span aria-hidden="true">⌕</span>Yo busco</Link><Link href="/publicar?categoria=servicios&operacion=Servicio"><span aria-hidden="true">◇</span>Anunciarme</Link></div></>}
+    {open && <><button className="publish-options-backdrop" type="button" aria-label="Cerrar opciones" onClick={() => { setOpen(false); trigger.current?.focus(); }} /><div className="mobile-publish-options" id="mobile-publish-options" aria-label="Opciones de publicación"><div className="publish-options-head"><strong>Publicar en PanAvisos</strong><button type="button" aria-label="Cerrar opciones" onClick={() => { setOpen(false); trigger.current?.focus(); }}>×</button></div><Link ref={first} href="/publicar?grupo=properties"><span aria-hidden="true">⌂</span>Publicar propiedad</Link><Link href="/publicar?grupo=marketplace"><span aria-hidden="true">+</span>Marketplace</Link><Link href="/publicar?grupo=services"><span aria-hidden="true">+</span>Empleos y servicios</Link><Link href="/yo-busco"><span aria-hidden="true">?</span>Yo busco</Link></div></>}
   </>;
 }
 
@@ -2202,11 +2214,75 @@ function ListingCard({ listing, onSelect, now }) {
   );
 }
 
-function ListingDetail({ listing, profile, onClose }) {
+function PropertyListingCard({ listing, onSelect, now }) {
+  const [activeImage, setActiveImage] = useState(0);
+  const touchStart = useRef(null);
+  const images = [...(listing.images || [])].sort((a, b) => a.position - b.position);
+  const image = optimizeImageUrl(images[activeImage % Math.max(images.length, 1)]?.url, 960);
+  const title = (listing.title || "").replace(/\s+/g, " ").trim();
+  const location = [listing.district, listing.province].filter(Boolean).join(", ") || "Panamá";
+  const placeholder = Boolean(listing.is_placeholder);
+  const closed = closedStatus(listing.status, listing.operation);
+  const whatsapp = placeholder ? "" : whatsappDialNumber(listing.whatsapp || listing.advertiser_phone || listing.profile?.phone || "");
+  const whatsappMessage = encodeURIComponent(listing.operation === "Busco"
+    ? `Hola, vi tu búsqueda en PanAvisos: ${title}. Tengo una opción que puede interesarte.`
+    : `Hola, vi este anuncio en PanAvisos: ${title}. ¿Sigue disponible?`);
+  const facts = [
+    propertyDisplayType(listing) || listing.category?.name,
+    listing.operation,
+    Number(listing.bedrooms) > 0 ? `${listing.bedrooms} rec.` : "",
+    Number(listing.bathrooms) > 0 ? `${listing.bathrooms} baños` : "",
+    Number(listing.area_m2) > 0 ? `${Number(listing.area_m2).toLocaleString("en-US")} m²` : "",
+    Number(listing.land_area_ha) > 0 ? `${listing.land_area_ha} ha` : ""
+  ].filter(Boolean);
+  const move = (direction) => {
+    if (images.length > 1) setActiveImage((current) => (current + direction + images.length) % images.length);
+  };
+  return (
+    <article className="property-result-card">
+      <div className="property-result-photo"
+        onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }}
+        onTouchEnd={(event) => {
+          if (touchStart.current !== null && images.length > 1) {
+            const delta = event.changedTouches[0].clientX - touchStart.current;
+            if (Math.abs(delta) > 55) move(delta < 0 ? 1 : -1);
+          }
+          touchStart.current = null;
+        }}>
+        <button className="property-photo-open" type="button" aria-label={`Ver ${title}`} onClick={() => onSelect(listing)}>
+          {image ? <img src={image} alt={title} loading="lazy" decoding="async" width="960" height="720" /> :
+            <span className="property-no-image">{listing.operation === "Busco" ? "BUSCO" : "Sin fotografía"}</span>}
+        </button>
+        {!placeholder && (listing.featured || isRecentListing(listing.created_at, now)) && <span className="property-photo-badge">{listing.featured ? "Resaltado" : "Reciente"}</span>}
+        <span className="property-photo-state">{closed ? closed.short : listingConditionLabel(listing)}</span>
+        {images.length > 1 && <>
+          <button type="button" className="property-photo-arrow previous" aria-label="Foto anterior" onClick={() => move(-1)}>‹</button>
+          <button type="button" className="property-photo-arrow next" aria-label="Foto siguiente" onClick={() => move(1)}>›</button>
+          <span className="property-photo-count">{activeImage + 1}/{images.length}</span>
+        </>}
+      </div>
+      <div className="property-result-body">
+        <div className="property-result-location">{location}</div>
+        <div className="property-result-price">{listing.operation === "Busco" ? listingPriceLabel(listing) : catalogPriceLabel(listing)}</div>
+        <div className="property-result-facts">{facts.map((fact, index) => <span key={index}>{fact}</span>)}</div>
+        <button className="property-result-title" type="button" title={title} onClick={() => onSelect(listing)}>{title}</button>
+        {listing.description && <p className="property-result-description">{listing.description}</p>}
+        <div className="property-result-actions">
+          {placeholder ? <Link href="/publicar?grupo=properties">Publicar propiedad</Link> : <>
+            <button type="button" onClick={() => onSelect(listing, true)}>{listing.operation === "Busco" ? "Ofrecer opción" : "Contactar"}</button>
+            {whatsapp && <a href={`https://wa.me/${whatsapp}?text=${whatsappMessage}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+          </>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ListingDetail({ listing, profile, onClose, initialContact = false }) {
   const [activeImage, setActiveImage] = useState(0);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(initialContact);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStart = useRef(null);
   const images = [...(listing.images || [])].sort((a, b) => a.position - b.position);
@@ -2217,8 +2293,14 @@ function ListingDetail({ listing, profile, onClose }) {
   const whatsappMessage = encodeURIComponent(listing.operation === "Busco"
     ? `Hola, vi tu búsqueda en PanAvisos: ${listing.title}. Tengo una opción que puede interesarte.`
     : `Hola, vi este anuncio en PanAvisos: ${listing.title}. Sigue disponible?`);
-  const showRealEstateFacts = listing.category?.slug === "bienes-raices";
+  const showRealEstateFacts = isPropertyListing(listing);
   const closed = closedStatus(listing.status, listing.operation);
+
+  useEffect(() => {
+    if (!initialContact) return;
+    const timer = window.setTimeout(() => document.getElementById(`listing-contact-${listing.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    return () => window.clearTimeout(timer);
+  }, [initialContact, listing.id]);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;

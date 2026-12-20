@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { locationCoordinates, locationSuggestions, nearestKnownLocation } from "@/lib/locations";
@@ -8,6 +8,7 @@ import { money, provinces } from "@/lib/format";
 import { getSupabaseBrowser } from "@/lib/supabaseBrowser";
 import { fetchCategoriesWithRetry, readCachedCategories } from "@/lib/categoryCache";
 import { findPublishCategoryGroup, getPublishCategoryGroups } from "@/lib/publishCategories";
+import { isPropertyCategory, isServiceCategory as categoryIsService } from "@/lib/catalogSections";
 import { getListingContactLinks } from "@/lib/externalLinks";
 
 const DEFAULT_MAX_IMAGES = 5;
@@ -62,6 +63,8 @@ export default function PublicarPage() {
   const [form, setForm] = useState(emptyForm);
   const [step, setStep] = useState(1);
   const [publishType, setPublishType] = useState("");
+  const [authReturnPath, setAuthReturnPath] = useState("/publicar");
+  const initialParamsApplied = useRef(false);
   const [editingId, setEditingId] = useState("");
   const [locationOpen, setLocationOpen] = useState(false);
   const [selectedLocationKey, setSelectedLocationKey] = useState("");
@@ -77,6 +80,8 @@ export default function PublicarPage() {
   const [error, setError] = useState("");
   const [showRequiredErrors, setShowRequiredErrors] = useState(false);
 
+  useEffect(() => { setAuthReturnPath("/publicar" + window.location.search); }, []);
+
   useEffect(() => {
     let mounted = true;
     const cachedCategories = readCachedCategories();
@@ -84,17 +89,20 @@ export default function PublicarPage() {
     function applyCategories(nextCategories) {
       if (!mounted || !Array.isArray(nextCategories)) return;
       setCategories(nextCategories);
-      if (nextCategories.length) {
+      if (nextCategories.length && !initialParamsApplied.current) {
         const query = new URLSearchParams(window.location.search);
         const requestedSlug = query.get("categoria");
         const requestedTitle = String(query.get("titulo") || "").trim();
         const requestedOperation = String(query.get("operacion") || "").trim();
         const requestedCategory = nextCategories.find((category) => category.slug === requestedSlug);
+        const requestedGroup = ["properties", "marketplace", "services"].includes(query.get("grupo")) ? query.get("grupo") : "";
+        initialParamsApplied.current = true;
+        if (requestedGroup && !requestedCategory && !query.has("edit")) setPublishType(requestedGroup);
         setCategories(nextCategories);
         setForm((current) => ({
           ...current,
           title: current.title || requestedTitle,
-          operation: current.operation === "Venta" && requestedOperation ? requestedOperation : current.operation,
+          operation: current.operation === "Venta" ? (requestedOperation || (requestedGroup === "services" ? "Servicio" : current.operation)) : current.operation,
           category_id: current.category_id || requestedCategory?.id || ""
         }));
       }
@@ -211,10 +219,10 @@ export default function PublicarPage() {
     publishCategoryGroups.find((group) => group.key === publishType) ||
     selectedPublishGroup ||
     null;
-  const isRealEstate = selectedCategory?.slug === "bienes-raices";
+  const isRealEstate = isPropertyCategory(selectedCategory);
   const categorySlug = selectedCategory?.slug || "";
   const isOtherCategory = categorySlug === "otros";
-  const isServiceCategory = /servicio|empleo|ninera|limpieza|asesoria|hospedaje|restaurante|belleza|secretaria|salonera|mesero|azafata|evento|masaje|cuidado/.test(categorySlug);
+  const isServiceCategory = categoryIsService(selectedCategory);
   const isLandOrCommercial = /terreno|lote|finca|local|oficina|bodega/i.test(form.property_type);
 
   const locationMatches = useMemo(() => {
@@ -248,29 +256,37 @@ export default function PublicarPage() {
     const nextCategory = categories.find((category) => category.id === categoryId);
     const nextSlug = nextCategory?.slug || "";
     const nextGroup = findPublishCategoryGroup(publishCategoryGroups, categoryId);
-    const nextIsService = /servicio|empleo|ninera|limpieza|asesoria|hospedaje|restaurante|belleza|secretaria|salonera|mesero|azafata|evento|masaje|cuidado/.test(nextSlug);
+    const nextIsService = categoryIsService(nextCategory);
+    const nextIsProperty = isPropertyCategory(nextCategory);
+    const sameGroup = nextGroup?.key === activePublishGroup?.key;
     if (nextGroup) setPublishType(nextGroup.key);
     setForm({
       ...form,
       category_id: categoryId,
-      operation: nextGroup?.operation || form.operation,
-      property_type: nextCategory?.slug === "bienes-raices" ? form.property_type : "",
-      bedrooms: nextCategory?.slug === "bienes-raices" ? form.bedrooms : "",
-      bathrooms: nextCategory?.slug === "bienes-raices" ? form.bathrooms : "",
-      area_m2: nextCategory?.slug === "bienes-raices" ? form.area_m2 : "",
-      land_area_ha: nextCategory?.slug === "bienes-raices" ? form.land_area_ha : "",
-      item_condition: nextCategory?.slug === "bienes-raices" || nextIsService ? "" : form.item_condition,
+      operation: form.operation === "Busco" || sameGroup ? form.operation : nextGroup?.operation || form.operation,
+      property_type: nextIsProperty ? (nextSlug === "terrenos-lotes" ? "Terreno o lote" : nextSlug === "locales-comerciales" ? "Local comercial" : form.property_type) : "",
+      bedrooms: nextIsProperty ? form.bedrooms : "",
+      bathrooms: nextIsProperty ? form.bathrooms : "",
+      area_m2: nextIsProperty ? form.area_m2 : "",
+      land_area_ha: nextIsProperty ? form.land_area_ha : "",
+      item_condition: nextIsProperty || nextIsService ? "" : form.item_condition,
       requested_category: nextCategory?.slug === "otros" ? form.requested_category : ""
     });
   }
 
   function choosePublishType(group) {
+    if (activePublishGroup?.key === group.key) return;
     setPublishType(group.key);
     setForm((current) => ({
       ...current,
-      operation: group.operation || current.operation,
+      operation: current.operation === "Busco" ? "Busco" : group.operation || current.operation,
       category_id: selectedPublishGroup?.key === group.key ? current.category_id : "",
-      item_condition: group.key === "article" || group.key === "vehicle" ? current.item_condition : ""
+      item_condition: group.key === "marketplace" ? current.item_condition : "",
+      property_type: group.key === "properties" ? current.property_type : "",
+      bedrooms: group.key === "properties" ? current.bedrooms : "",
+      bathrooms: group.key === "properties" ? current.bathrooms : "",
+      area_m2: group.key === "properties" ? current.area_m2 : "",
+      land_area_ha: group.key === "properties" ? current.land_area_ha : ""
     }));
   }
 
@@ -516,10 +532,10 @@ export default function PublicarPage() {
                 Para que no llenes fotos y datos por gusto, PanAvisos te pide identificarte antes de crear o editar un anuncio.
               </p>
               <div className="publish-gate-actions">
-                <Link className="primary" href="/cuenta?next=/publicar">
+                <Link className="primary" href={`/cuenta?next=${encodeURIComponent(authReturnPath)}`}>
                   Iniciar sesión
                 </Link>
-                <Link className="secondary" href="/cuenta?next=/publicar&mode=register">
+                <Link className="secondary" href={`/cuenta?next=${encodeURIComponent(authReturnPath)}&mode=register`}>
                   Crear cuenta
                 </Link>
               </div>
@@ -534,8 +550,8 @@ export default function PublicarPage() {
         <form className="publish-form" onSubmit={submitListing}>
           <div className="publish-head">
             <div>
-              <span className="eyebrow">Marketplace</span>
-              <h1>Crear anuncio</h1>
+              <span className="eyebrow">PanAvisos</span>
+              <h1>{editingId ? "Editar anuncio" : "Crear anuncio"}</h1>
               {editingId ? <p className="muted">Editando publicación existente</p> : null}
             </div>
           </div>
@@ -547,7 +563,7 @@ export default function PublicarPage() {
           </div>
 
           <p className="muted step-copy">
-            {currentStep === 1 ? "Fotos y contenido del anuncio." : null}
+            {currentStep === 1 ? (selectedCategory ? "Fotos y contenido del anuncio." : "Selecciona qué quieres publicar.") : null}
             {currentStep === 2 ? "Ubicación del anuncio." : null}
             {currentStep === 3 ? "Revisa la vista previa y publica." : null}
           </p>
@@ -557,6 +573,31 @@ export default function PublicarPage() {
 
           {currentStep === 1 ? (
             <div className="step-pane">
+              <PublishCategoryChooser
+                groups={publishCategoryGroups}
+                activeGroup={activePublishGroup}
+                selectedCategoryId={form.category_id}
+                suggestedQuery={form.title}
+                invalid={showRequiredErrors && !form.category_id}
+                loading={categoriesLoading && !categories.length}
+                error={categoriesError}
+                onRetry={() => setCategoriesReloadKey((current) => current + 1)}
+                onChooseType={choosePublishType}
+                onChooseCategory={setCategory}
+              />
+
+              {selectedCategory && <>
+              <label className="field">
+                <span>Tipo</span>
+                <select value={form.operation} onChange={(event) => setForm({ ...form, operation: event.target.value })}>
+                  <option>Venta</option>
+                  <option>Alquiler</option>
+                  <option>Servicio</option>
+                  <option>Oferta</option>
+                  <option>Busco</option>
+                </select>
+              </label>
+
               <PhotoUploader
                 images={form.images}
                 maxImages={maxImages}
@@ -598,30 +639,6 @@ export default function PublicarPage() {
                   {showRequiredErrors && String(form.price).trim() === "" ? <small className="field-error">Indica el precio.</small> : null}
                 </label>
               )}
-
-              <PublishCategoryChooser
-                groups={publishCategoryGroups}
-                activeGroup={activePublishGroup}
-                selectedCategoryId={form.category_id}
-                suggestedQuery={form.title}
-                invalid={showRequiredErrors && !form.category_id}
-                loading={categoriesLoading && !categories.length}
-                error={categoriesError}
-                onRetry={() => setCategoriesReloadKey((current) => current + 1)}
-                onChooseType={choosePublishType}
-                onChooseCategory={setCategory}
-              />
-
-              <label className="field">
-                <span>Tipo</span>
-                <select value={form.operation} onChange={(event) => setForm({ ...form, operation: event.target.value })}>
-                  <option>Venta</option>
-                  <option>Alquiler</option>
-                  <option>Servicio</option>
-                  <option>Oferta</option>
-                  <option>Busco</option>
-                </select>
-              </label>
 
               {isOtherCategory ? (
                 <label className="field">
@@ -759,6 +776,7 @@ export default function PublicarPage() {
                   placeholder="https://www.youtube.com/watch?v=..."
                 />
               </label>
+              </>}
             </div>
           ) : null}
 
@@ -884,7 +902,7 @@ export default function PublicarPage() {
               Anterior
             </button>
             {currentStep < 3 ? (
-              <button className="primary" type="button" onClick={goNext} disabled={saving}>
+              <button className="primary" type="button" onClick={goNext} disabled={saving || (currentStep === 1 && !selectedCategory)}>
                 Siguiente
               </button>
             ) : (
@@ -930,183 +948,68 @@ export default function PublicarPage() {
 }
 
 function PublishCategoryChooser({
-  groups,
-  activeGroup,
-  selectedCategoryId,
-  suggestedQuery,
-  invalid,
-  loading,
-  error,
-  onRetry,
-  onChooseType,
-  onChooseCategory
+  groups, activeGroup, selectedCategoryId, suggestedQuery, invalid, loading, error,
+  onRetry, onChooseType, onChooseCategory
 }) {
   const [query, setQuery] = useState("");
   const [queryTouched, setQueryTouched] = useState(false);
-  const categoryCount = activeGroup?.sections.reduce((total, section) => total + section.categories.length, 0) || 0;
   const categories = useMemo(
-    () => groups.flatMap((group) => group.sections.flatMap((section) => section.categories.map((category) => ({ category, group })))),
-    [groups]
+    () => activeGroup ? activeGroup.sections.flatMap((section) => section.categories.map((category) => ({ category, group: activeGroup }))) : [],
+    [activeGroup]
   );
   const selectedCategory = categories.find((item) => item.category.id === selectedCategoryId);
   const searchResults = useMemo(() => searchPublishCategories(categories, query), [categories, query]);
-
   useEffect(() => {
-    const titleQuery = String(suggestedQuery || "").trim();
-    if (!queryTouched && !selectedCategoryId && titleQuery.length >= 3) setQuery(titleQuery);
+    if (!queryTouched && !selectedCategoryId && String(suggestedQuery || "").trim().length >= 3) setQuery(suggestedQuery.trim());
   }, [queryTouched, selectedCategoryId, suggestedQuery]);
-
-  function chooseSearchResult(item) {
-    onChooseCategory(item.category.id);
-    setQuery(item.category.name);
-    setQueryTouched(true);
-  }
-
-  function clearSelection() {
-    onChooseCategory("");
+  function chooseGroup(group) {
+    onChooseType(group);
     setQuery("");
     setQueryTouched(false);
   }
-
+  function chooseCategory(id) {
+    onChooseCategory(id);
+    setQuery("");
+    setQueryTouched(false);
+  }
   return (
-    <section className="publish-category-chooser" aria-labelledby="publish-category-title">
+    <section className="publish-category-chooser publish-three-groups" aria-labelledby="publish-category-title">
       <div className="publish-category-heading">
-        <div>
-          <span className="field-label">Tipo de publicación</span>
-          <h2 id="publish-category-title">Elige qué vas a publicar</h2>
-        </div>
-        {selectedCategoryId ? <small>Categoría seleccionada</small> : null}
+        <div><h2 id="publish-category-title">¿Qué vas a publicar?</h2></div>
       </div>
-
-      <label className="publish-category-direct" htmlFor="publish-category-select">
-        <span>Categoría</span>
-        <select
-          id="publish-category-select"
-          value={selectedCategoryId}
-          aria-invalid={invalid}
-          onChange={(event) => {
-            const categoryId = event.target.value;
-            if (!categoryId) {
-              clearSelection();
-              return;
-            }
-            const item = categories.find((entry) => entry.category.id === categoryId);
-            onChooseCategory(categoryId);
-            setQuery(item?.category.name || "");
-            setQueryTouched(true);
-          }}
-        >
-          <option value="">Selecciona una categoría</option>
-          {[...groups]
-            .sort((a, b) => desktopCategoryOrder[a.key] - desktopCategoryOrder[b.key])
-            .flatMap((group) => group.sections.map((section) => (
-            <optgroup key={`${group.key}-${section.label}`} label={`${group.label}: ${section.label}`}>
-              {section.categories.map((category) => (
-                <option key={category.id} value={category.id}>{category.name}</option>
-              ))}
-            </optgroup>
-          )))}
-        </select>
-        <small>También puedes usar el buscador para encontrarla más rápido.</small>
-      </label>
-
-      <div className="publish-category-search">
-        <label htmlFor="publish-category-search">Busca el producto o servicio</label>
-        <input
-          id="publish-category-search"
-          type="search"
-          value={query}
-          aria-invalid={invalid}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setQueryTouched(true);
-          }}
-          placeholder="Ej.: teclado, celular, masaje o apartamento"
-          autoComplete="off"
-        />
-        {query.trim().length >= 2 && !selectedCategory ? (
-          <div className="publish-category-results" role="listbox" aria-label="Categorías sugeridas">
-            {searchResults.length ? searchResults.map((item) => (
-              <button
-                type="button"
-                role="option"
-                key={item.category.id}
-                onClick={() => chooseSearchResult(item)}
-              >
-                <span>
-                  <strong>{item.category.name}</strong>
-                  <small>{item.category.description || item.group.label}</small>
-                </span>
-                <em>{item.group.label}</em>
-              </button>
-            )) : <p>No encontramos esa categoría. Puedes elegir un tipo abajo.</p>}
-          </div>
-        ) : null}
-      </div>
-
-      {selectedCategory ? (
-        <div className="publish-category-selected" role="status">
-          <span>
-            <small>Categoría</small>
-            <strong>{selectedCategory.category.name}</strong>
-          </span>
-          <button type="button" onClick={clearSelection}>Cambiar</button>
-        </div>
-      ) : null}
-
       {loading ? <p className="muted">Cargando categorías...</p> : null}
-      {error ? (
-        <span className="category-load-error" role="status">
-          {error}
-          <button type="button" onClick={onRetry}>Reintentar</button>
-        </span>
-      ) : null}
-
-      <div className="publish-category-browse">
-        <span className="publish-category-or">O explora por tipo</span>
-
-        <div className="publish-type-grid">
-          {groups.map((group) => (
-            <button
-              className={`publish-type-card ${activeGroup?.key === group.key ? "active" : ""}`}
-              type="button"
-              key={group.key}
-              onClick={() => {
-                onChooseType(group);
-                setQuery("");
-                setQueryTouched(true);
-              }}
-            >
-              <strong>{group.label}</strong>
-              <span>{group.description}</span>
-            </button>
-          ))}
-        </div>
-
-        {activeGroup && categoryCount && !selectedCategory ? (
-          <div className="publish-subcategory-panel">
-            <span className="field-label">Categoría</span>
-            {activeGroup.sections.map((section) => (
-              <div className="publish-subcategory-section" key={section.label}>
-                <strong>{section.label}</strong>
-                <div className="publish-subcategory-list">
-                  {section.categories.map((category) => (
-                    <button
-                      className={selectedCategoryId === category.id ? "active" : ""}
-                      type="button"
-                      key={category.id}
-                      onClick={() => onChooseCategory(category.id)}
-                    >
-                      <span>{category.name}</span>
-                      {category.description ? <small>{category.description}</small> : null}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
+      {error ? <span className="category-load-error" role="status">{error}<button type="button" onClick={onRetry}>Reintentar</button></span> : null}
+      <div className="publish-type-grid" aria-label="Tipo de publicación">
+        {groups.map((group, index) => (
+          <button id={index === 0 ? "publish-category-first" : undefined} type="button" key={group.key}
+            aria-pressed={activeGroup?.key === group.key}
+            className={"publish-type-card " + (activeGroup?.key === group.key ? "active" : "")}
+            onClick={() => chooseGroup(group)}>
+            <strong>{group.label}</strong><span>{group.description}</span>
+          </button>
+        ))}
       </div>
+      {activeGroup && <>
+        <label className="publish-category-direct" htmlFor="publish-category-select">
+          <span>Categoría</span>
+          <select id="publish-category-select" value={selectedCategoryId} aria-invalid={invalid} onChange={(event) => chooseCategory(event.target.value)}>
+            <option value="">Selecciona una categoría</option>
+            {activeGroup.sections.map((section) => <optgroup key={section.label} label={section.label}>
+              {section.categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        {!selectedCategory && <div className="publish-category-search">
+          <label htmlFor="publish-category-search">O busca una categoría</label>
+          <input id="publish-category-search" type="search" value={query} autoComplete="off" placeholder="Ej. apartamento, laptop, limpieza"
+            onChange={(event) => { setQuery(event.target.value); setQueryTouched(true); }} />
+          {query.trim().length >= 2 && <div className="publish-category-results" aria-label="Categorías sugeridas">
+            {searchResults.length ? searchResults.map((item) => <button type="button" key={item.category.id} onClick={() => chooseCategory(item.category.id)}>
+              <span><strong>{item.category.name}</strong></span>
+            </button>) : <p>No encontramos esa categoría en esta sección.</p>}
+          </div>}
+        </div>}
+      </>}
       {invalid ? <small className="field-error">Selecciona una categoría.</small> : null}
     </section>
   );
@@ -1150,7 +1053,7 @@ function focusPublishField(key) {
   const ids = {
     title: "publish-title",
     price: "publish-price",
-    category: desktopCategory ? "publish-category-select" : "publish-category-search",
+    category: document.getElementById("publish-category-select") ? "publish-category-select" : "publish-category-first",
     description: "publish-description"
   };
   window.setTimeout(() => {
