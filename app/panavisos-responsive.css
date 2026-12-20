@@ -18,7 +18,7 @@ html[data-theme='dark'] .home-topbar .mobile-menu-button span { background: #233
 .home-keyword { position: relative; display: block; min-width: 0; }
 .home-keyword svg { position: absolute; top: 50%; left: 12px; translate: 0 -50%; width: 19px; height: 19px; fill: none; stroke: #38484b; stroke-width: 1.7; pointer-events: none; }
 .home-header-search .home-keyword input, html[data-theme='dark'] .home-header-search .home-keyword input { width: 100%; min-width: 0; height: 41px; min-height: 41px; padding: 7px 12px 7px 39px; border: 1px solid #dce3e1 !important; border-radius: 9px; background: #eef2f1 !important; color: #1e2a2c !important; font: 400 14px/1.3 var(--catalog-number-font); }
-html[data-theme='dark'] .home-header-search .home-keyword input::placeholder { color: #65716f !important; }
+html[data-theme='dark'] .home-header-search .home-keyword input::placeholder { color: #56635f !important; }
 .home-location, .home-filter-button { display: flex; align-items: center; justify-content: center; gap: 7px; height: 41px; min-width: 0; border: 1px solid #dce3e1; border-radius: 9px; padding: 6px 11px; color: #243034; background: #fff; font: 500 13px/1.25 var(--catalog-number-font); cursor: pointer; }
 .home-location > span:nth-child(2) { min-width: 0; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-filter-button[aria-expanded='true'] { background: #e2f1ed; border-color: #74b8ad; }
@@ -350,7 +350,7 @@ html[data-theme='dark'] .home-header-search .home-keyword input::placeholder { c
   html[data-theme] body header.marketplace-topbar.home-topbar > .topbar-inner > .top-actions > .mobile-menu-button { background: var(--pa-mobile-controls) !important; border-color: var(--pa-mobile-line) !important; color: var(--pa-mobile-ink) !important; }
   html[data-theme] body header.marketplace-topbar.home-topbar .top-actions .mobile-menu-button span { background: var(--pa-mobile-ink) !important; }
   html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input { background: var(--pa-mobile-search) !important; color: var(--pa-mobile-ink) !important; border-color: var(--pa-mobile-line) !important; }
-  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input::placeholder { color: var(--pa-mobile-muted) !important; }
+  html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword input::placeholder { color: var(--pa-field-muted) !important; }
   html[data-theme] body header.marketplace-topbar.home-topbar .home-keyword svg { stroke: var(--pa-mobile-ink) !important; }
   html[data-theme] body main.home-market-home { background: var(--pa-mobile-base) !important; color: var(--pa-mobile-ink) !important; }
   html[data-theme] body main.home-market-home .home-campaigns.hero-banner-band { background: var(--pa-mobile-surface) !important; }
@@ -466,9 +466,6 @@ html[data-theme='dark'] .property-result-actions > a[href^="https://wa.me"] { co
 html[data-theme] body main.market-home .catalog-quick-filters select {
   background:var(--catalog-paper) !important; color:var(--catalog-ink) !important; border-color:var(--catalog-line) !important; color-scheme:light;
 }
-html[data-theme] body .publish-workspace .publish-form select {
-  color:#14212c !important; background-color:#fff !important; border-color:#b8cbd3 !important; color-scheme:light;
-}
 @media (min-width:761px) {
   .property-result-card { grid-template-columns:minmax(210px,min(27%,320px)) minmax(0,1fr); }
   .property-result-location,.property-result-description { font-size:14px; }
@@ -493,4 +490,67 @@ select.catalog-location-select.search-area-button { display:block; width:100%; }
   html[data-theme] body main.home-market-home .market-results .listing-tools > select.catalog-location-select.mobile-location-toggle::after { content:none !important; }
   html[data-theme='dark'] body main.home-market-home .catalog-location-select { color-scheme:dark; }
   html[data-theme='light'] body main.home-market-home .catalog-location-select { color-scheme:light; }
+}
+
+/* Editable controls: keep ink, fill, caret and native browser palette in sync.
+   In particular, an explicitly white field must never inherit white system text. */
+:root {
+  --pa-field-bg: #fff;
+  --pa-field-ink: #17212b;
+  --pa-field-muted: #596674;
+  --pa-field-scheme: only light;
+}
+html:not([data-theme='dark']) { color-scheme: only light; }
+html[data-theme='dark'] {
+  --pa-field-bg: #1c2026;
+  --pa-field-ink: #f0f2f5;
+  --pa-field-muted: #a6afb9;
+  --pa-field-scheme: dark;
+}
+/* Desktop home intentionally retains a light catalogue and search header. */
+@media (min-width: 761px) {
+  html[data-theme='dark'] .home-topbar .home-header-search,
+  html[data-theme='dark'] .home-market-home .market-layout {
+    --pa-field-bg: #fff;
+    --pa-field-ink: #17212b;
+    --pa-field-muted: #596674;
+    --pa-field-scheme: only light;
+  }
+}
+@media (max-width: 760px) {
+  html[data-theme] .home-topbar .home-header-search {
+    --pa-field-bg: var(--pa-mobile-search);
+    --pa-field-ink: var(--pa-mobile-ink);
+    --pa-field-muted: var(--pa-mobile-muted);
+  }
+  html[data-theme='light'] .home-topbar .home-header-search {
+    --pa-field-muted: #56635f;
+  }
+}
+html body :is(
+  input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image],[type=hidden]),
+  select,
+  textarea
+) {
+  color: var(--pa-field-ink) !important;
+  background-color: var(--pa-field-bg) !important;
+  -webkit-text-fill-color: currentColor !important;
+  caret-color: currentColor;
+  color-scheme: var(--pa-field-scheme) !important;
+}
+html body :is(input, textarea)::placeholder,
+html[data-theme] body :is(input, textarea)::placeholder {
+  color: var(--pa-field-muted) !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1;
+}
+html body select :is(option,optgroup) {
+  color: inherit;
+  background-color: inherit;
+}
+/* Autofill must not reintroduce white text on the browser's pale fill. */
+html body input:-webkit-autofill {
+  -webkit-text-fill-color: var(--pa-field-ink) !important;
+  caret-color: var(--pa-field-ink);
+  box-shadow: 0 0 0 1000px var(--pa-field-bg) inset;
 }
