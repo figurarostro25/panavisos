@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ServiceCarousel from "./ServiceCarousel";
 import { AppearanceSelector } from "./AppearanceClock";
@@ -63,7 +63,6 @@ function propertyDisplayType(listing) {
 }
 
 const catalogCacheKey = "panavisos-public-catalog-v1";
-const provinceFilterCacheKey = "panavisos-catalog-province-v2";
 const nearbyOption = "__nearby__";
 const nearbyRadius = 25;
 const comarcaNames = new Set(["Guna Yala", "Ngabe-Bugle", "Embera-Wounaan"]);
@@ -261,8 +260,8 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(provinceFilterCacheKey);
-      if (provinces.includes(saved)) setFilters((current) => ({ ...current, province: saved }));
+      // Remove old saved locations so a new visit starts nationwide.
+      window.localStorage.removeItem("panavisos-catalog-province-v2");
       window.localStorage.removeItem("panavisos-search-area-v1");
     } catch {}
     return () => { locationRequest.current += 1; };
@@ -415,29 +414,53 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     setInquiryCount(0);
   }
 
-  function rememberProvince(province) {
-    try {
-      if (province) window.localStorage.setItem(provinceFilterCacheKey, province);
-      else window.localStorage.removeItem(provinceFilterCacheKey);
-    } catch {}
-  }
+  const clearNearbySearch = useCallback(() => {
+    locationRequest.current += 1;
+    setLocating(false);
+    setLocationError("");
+    setSearchArea(null);
+  }, []);
 
   function chooseCatalogLocation(value) {
     if (value === nearbyOption) {
       detectCurrentArea();
       return;
     }
-    locationRequest.current += 1;
-    setLocating(false);
-    setLocationError("");
-    setSearchArea(null);
+    clearNearbySearch();
     setFilters((current) => ({ ...current, province: value }));
-    rememberProvince(value);
   }
 
-  function clearAllFilters() {
-    chooseCatalogLocation("");
+  const clearAllFilters = useCallback(() => {
+    clearNearbySearch();
     setFilters(emptyFilters);
+  }, [clearNearbySearch]);
+
+  const resetHome = useCallback(() => {
+    clearAllFilters();
+    setHomeGroup("");
+    setSortOrder("recent");
+    setMobileFiltersOpen(false);
+    setAccountOpen(false);
+    setSelected(null);
+    setSelectedContact(false);
+  }, [clearAllFilters]);
+
+  useEffect(() => {
+    if (section !== "home") return;
+    // A restored page can reuse the previous React state without mounting again.
+    function onPageShow(event) {
+      if (event.persisted && !new URLSearchParams(window.location.search).has("categoria")) {
+        resetHome();
+      }
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [section, resetHome]);
+
+  function handleHomeClick(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (section === "home") resetHome();
+    window.scrollTo(0, 0);
   }
 
   function detectCurrentArea() {
@@ -453,7 +476,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
         if (request !== locationRequest.current) return;
         setSearchArea({ lat: coords.latitude, lng: coords.longitude, radius: nearbyRadius });
         setFilters((current) => ({ ...current, province: "" }));
-        rememberProvince("");
         setLocating(false);
       },
       () => {
@@ -640,6 +662,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     <>
       {section === "home" ? <ChristmasAnnouncement /> : null}
       <Topbar
+        onHome={handleHomeClick}
         profile={profile}
         section={section}
         accountOpen={accountOpen}
@@ -950,6 +973,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
       ) : null}
       {selected ? (
         <ListingDetail
+          onHome={handleHomeClick}
           listing={selected}
           profile={profile}
           initialContact={selectedContact}
@@ -981,7 +1005,7 @@ function ChristmasAnnouncement() {
 
 function CatalogLocationSelect({ className = "", value, locating, onChange }) {
   return (
-    <select className={`catalog-location-select ${className}`} aria-label="Filtrar por provincia o comarca" value={value} onChange={(event) => onChange(event.target.value)}>
+    <select className={`catalog-location-select ${className}`} aria-label="Filtrar por provincia o comarca" autoComplete="off" value={value} onChange={(event) => onChange(event.target.value)}>
       <option value="">Todo Panamá</option>
       <option value={nearbyOption}>{locating ? "Buscando ubicación..." : "Cerca de mí (25 km)"}</option>
       <optgroup label="Provincias">
@@ -1374,7 +1398,7 @@ function CategoryDirectory({
   );
 }
 
-function Topbar({ profile, section, accountOpen, inquiryCount = 0, onOpenAccount, onLogout, homeSearch }) {
+function Topbar({ onHome, profile, section, accountOpen, inquiryCount = 0, onOpenAccount, onLogout, homeSearch }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -1384,6 +1408,11 @@ function Topbar({ profile, section, accountOpen, inquiryCount = 0, onOpenAccount
     return () => window.removeEventListener("scroll", updateHeader);
   }, []);
 
+  function handleHomeClick(event) {
+    setMenuOpen(false);
+    onHome(event);
+  }
+
   function openMobileMenu() {
     if (accountOpen) onOpenAccount();
     setMenuOpen(true);
@@ -1392,7 +1421,7 @@ function Topbar({ profile, section, accountOpen, inquiryCount = 0, onOpenAccount
   return (
     <header className={`topbar marketplace-topbar ${section === "home" ? "home-topbar" : ""} ${menuOpen ? "menu-open" : ""} ${accountOpen ? "account-open" : ""} ${scrolled ? "is-scrolled" : ""}`}>
       <div className="topbar-inner">
-        <Link className="brand" href="/">
+        <Link className="brand" href="/" onClick={handleHomeClick}>
           <img className="brand-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
         </Link>
         {homeSearch}
@@ -1425,7 +1454,9 @@ function Topbar({ profile, section, accountOpen, inquiryCount = 0, onOpenAccount
       />
       <aside className={`mobile-nav-drawer ${menuOpen ? "open" : ""}`} aria-hidden={!menuOpen}>
         <div className="mobile-drawer-head">
-          <img src="/brand/panavisos-logo.svg" alt="PanAvisos" />
+          <Link href="/" onClick={handleHomeClick} aria-label="Inicio de PanAvisos">
+            <img src="/brand/panavisos-logo.svg" alt="PanAvisos" />
+          </Link>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú">×</button>
         </div>
         {profile ? (
@@ -1468,7 +1499,7 @@ function Topbar({ profile, section, accountOpen, inquiryCount = 0, onOpenAccount
         <AppearanceSelector />
         <span className="mobile-menu-label">Explorar</span>
         <nav aria-label="Menú móvil">
-          <Link href="/" onClick={() => setMenuOpen(false)}>Inicio</Link>
+          <Link href="/" onClick={handleHomeClick}>Inicio</Link>
           <Link href="/propiedades" onClick={() => setMenuOpen(false)}>Propiedades</Link>
           <Link href="/marketplace" onClick={() => setMenuOpen(false)}>Marketplace</Link>
           <Link href="/marketplace?grupo=servicios" onClick={() => setMenuOpen(false)}>Empleos y servicios</Link>
@@ -2178,7 +2209,7 @@ function PropertyListingCard({ listing, onSelect, now }) {
   );
 }
 
-function ListingDetail({ listing, profile, onClose, initialContact = false }) {
+function ListingDetail({ listing, profile, onHome, onClose, initialContact = false }) {
   const [activeImage, setActiveImage] = useState(0);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
@@ -2262,7 +2293,9 @@ function ListingDetail({ listing, profile, onClose, initialContact = false }) {
           <button className="listing-back-button" type="button" onClick={onClose} aria-label="Volver al catálogo">
             <span aria-hidden="true" />
           </button>
-          <img className="listing-mobile-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
+          <Link href="/" onClick={onHome} aria-label="Inicio de PanAvisos">
+            <img className="listing-mobile-logo" src="/brand/panavisos-logo.svg" alt="PanAvisos" />
+          </Link>
           {!isPlaceholder ? (
             <button className="listing-header-share" type="button" onClick={shareListing}>
               {shared ? "Copiado" : "Compartir"}
