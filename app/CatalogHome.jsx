@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ServiceCarousel from "./ServiceCarousel";
+import { currentSeason } from "./SeasonalDecor";
 import { AppearanceSelector } from "./AppearanceClock";
 import PhotoLightbox from "./PhotoLightbox";
 import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib/catalogPresentation.mjs";
@@ -604,6 +605,8 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     .slice(0, 8);
   const overflowBanners = realOverflowBanners;
   const activeHeroBanner = heroBanners[activeBanner % Math.max(heroBanners.length, 1)];
+  const showChristmasBanner = section === "home" && activeHeroBanner?.id === "demo-banner-playa"
+    && clockNow && currentSeason(clockNow) === "navidad";
   const categoryImages = useMemo(() => {
     const images = new Map();
     (data.listings || []).forEach((listing) => {
@@ -693,7 +696,18 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           <section className={`home-band hero-banner-band ${section === "home" ? "home-campaigns" : ""}`} aria-label="Publicidad patrocinada">
             {section !== "home" && <div className="sponsored-heading"><span className="sponsored-label">Publicidad</span><Link href="/publicar">Anuncia aquí</Link></div>}
             <div className="hero-carousel sponsored-carousel" onTouchStart={(event) => { event.currentTarget.dataset.startX = event.touches[0].clientX; }} onTouchEnd={(event) => { const start = Number(event.currentTarget.dataset.startX); const delta = event.changedTouches[0].clientX - start; if (Math.abs(delta) > 45) setActiveBanner((current) => (current + (delta < 0 ? 1 : -1) + heroBanners.length) % heroBanners.length); }}>
-              <PromoBanner banner={activeHeroBanner} priority />
+              {showChristmasBanner ? (
+                <a
+                  href="/publicar"
+                  className="promo-banner has-image artwork-only christmas-publish"
+                  aria-label="Publica gratis esta Navidad. Ahora todo es mejor en PanAvisos.com"
+                >
+                  <span className="christmas-tagline">Ahora todo es mejor en <strong>PanAvisos.com</strong></span>
+                  <span className="secondary">Publicar gratis</span>
+                </a>
+              ) : (
+                <PromoBanner banner={activeHeroBanner} priority />
+              )}
               {heroBanners.length > 1 ? (
                 <div className="campaign-controls" aria-label="Cambiar campaña">
                   <button className="campaign-arrow" type="button" onClick={() => setActiveBanner((current) => (current - 1 + heroBanners.length) % heroBanners.length)} aria-label="Campaña anterior">‹</button>

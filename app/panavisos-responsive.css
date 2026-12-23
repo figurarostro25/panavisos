@@ -636,3 +636,58 @@ html body .public-detail-page .share-actions > a.primary.whatsapp-contact-action
   background: #0c7041 !important;
   border-color: #0a6038 !important;
 }
+
+/* Keep both the lettering and the portrait visible in the existing carousel slot. */
+.home-campaigns .promo-banner.artwork-only.christmas-publish {
+  background: #032f26 url("/media/campaigns/panavisos-navidad.webp") 78% center / cover no-repeat;
+}
+.home-campaigns .christmas-publish .secondary {
+  position: absolute;
+  left: 24%;
+  top: 85%;
+  transform: translate(-50%, -50%);
+  margin: 0 !important;
+  white-space: nowrap;
+  z-index: 1;
+}
+.home-campaigns .christmas-tagline { display: none; }
+@media (min-width: 761px) and (max-width: 1100px), (max-width: 605px) {
+  .home-campaigns .christmas-publish::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    background-position: left center;
+    background-size: 116% 100%;
+    mask-image: linear-gradient(to right, black 51%, transparent 61%);
+  }
+  .home-campaigns .christmas-publish .secondary { left: 26%; top: 86%; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .home-campaigns .christmas-publish .secondary { left: 20%; }
+}
+@media (max-width: 530px) {
+  /* Use live copy for the smaller print rather than shrinking it below legible size. */
+  .home-campaigns .promo-banner.artwork-only.christmas-publish {
+    background-position: 73% center;
+  }
+  .home-campaigns .christmas-publish::before {
+    background:
+      linear-gradient(transparent 46%, #01261e 53%),
+      url("/media/campaigns/panavisos-navidad.webp") left top / 131% 80% no-repeat;
+    mask-image: linear-gradient(to right, black 57%, transparent 68%);
+  }
+  .home-campaigns .christmas-tagline {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 60%;
+    top: 61%;
+    transform: translateY(-50%);
+    font: 600 clamp(11px,3vw,14px)/1.2 var(--catalog-number-font);
+    text-align: center;
+    color: white;
+  }
+  .home-campaigns .christmas-tagline strong { display: block; color: #ffd044; font-size: 1.18em; }
+  .home-campaigns .christmas-publish .secondary { left: 30%; top: 81%; }
+}

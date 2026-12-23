@@ -61,13 +61,13 @@ const christmasIcons = [
   }
 ];
 
-function currentSeason() {
+export function currentSeason(now = Date.now()) {
   const month = Number(
     new Intl.DateTimeFormat("en", {
       timeZone: "America/Panama",
       month: "numeric"
     })
-      .formatToParts(new Date())
+      .formatToParts(new Date(now))
       .find((part) => part.type === "month")?.value
   );
 
