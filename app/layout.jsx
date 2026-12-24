@@ -6,6 +6,7 @@ import "./contact-links.css";
 import "./catalog-refresh.css";
 import "./panavisos-responsive.css";
 import AppearanceClock from "./AppearanceClock";
+import TrafficTracker from "./TrafficTracker";
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
     <html lang="es" data-theme="light" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: "(()=>{let p='auto';try{p=localStorage.getItem('panavisos-theme')||'auto'}catch{}document.documentElement.dataset.theme=p==='dark'||p==='light'?p:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()" }} />
+        <TrafficTracker />
         <AppearanceClock />
         <SeasonalDecor />
         {children}

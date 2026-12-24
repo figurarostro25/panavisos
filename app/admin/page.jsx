@@ -593,6 +593,7 @@ export default function AdminPage() {
                 <button className={activeAdminSection === "dashboard" ? "active" : ""} type="button" onClick={() => setActiveAdminSection("dashboard")}>
                   Tablero
                 </button>
+                {adminRole === "owner" && <Link className="nav-link" href="/admin/estadisticas">Estadísticas</Link>}
                 <button className={activeAdminSection === "listings" ? "active" : ""} type="button" onClick={() => setActiveAdminSection("listings")}>
                   <span>Anuncios</span>
                   {listingStats.new24h ? <strong>{listingStats.new24h}</strong> : null}
