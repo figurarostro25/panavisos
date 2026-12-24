@@ -1,5 +1,7 @@
 "use client";
 
+import { trackListingView } from "./TrafficTracker";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ServiceCarousel from "./ServiceCarousel";
@@ -634,6 +636,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
   }
 
   function openListing(listing, contact = false) {
+    if (listing?.slug) trackListingView(listing.slug);
     setSelectedContact(contact);
     setSelected(listing);
   }
@@ -2215,7 +2218,7 @@ function PropertyListingCard({ listing, onSelect, now }) {
         <div className="property-result-actions">
           {placeholder ? <Link href="/publicar?grupo=properties">Publicar propiedad</Link> : <>
             <button type="button" onClick={() => onSelect(listing, true)}>{listing.operation === "Busco" ? "Ofrecer opción" : "Contactar"}</button>
-            {whatsapp && <a href={`https://wa.me/${whatsapp}?text=${whatsappMessage}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+            {whatsapp && <a data-listing-slug={listing.slug} href={`https://wa.me/${whatsapp}?text=${whatsappMessage}`} target="_blank" rel="noreferrer">WhatsApp</a>}
           </>}
         </div>
       </div>
@@ -2376,7 +2379,7 @@ function ListingDetail({ listing, profile, onHome, onClose, initialContact = fal
               {!isPlaceholder && whatsapp ? (
                 <a
                   className="primary whatsapp-contact-action"
-                  href={`https://wa.me/${whatsapp}?text=${whatsappMessage}`}
+                  data-listing-slug={listing.slug} href={`https://wa.me/${whatsapp}?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noreferrer"
                 >

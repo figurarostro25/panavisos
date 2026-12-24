@@ -37,6 +37,14 @@ export default function PrivacyPage() {
           otros visitantes.
         </p>
 
+        <h2>Estadísticas de uso</h2>
+        <p>
+          Para conocer el uso del sitio, PanAvisos registra páginas vistas, clics en WhatsApp, procedencia general,
+          tipo de dispositivo y país aproximado. Se utiliza un identificador temporal de sesión en el navegador.
+          Las estadísticas no guardan nombres, teléfonos ni direcciones IP en el registro de visitas.
+          Respetamos las señales de no rastreo y de privacidad global del navegador.
+        </p>
+
         <h2>Consultas sobre anuncios</h2>
         <p>
           Cuando envías una consulta, PanAvisos guarda el mensaje en el historial de la plataforma y comparte con el
