@@ -11,7 +11,23 @@ const errors={invalid_inventory:'Revisa las cantidades y el plazo.',listing_not_
 function failure(error){const code=Object.keys(errors).find(k=>error?.message===k);return code?reply({error:errors[code],code},code==='forbidden'?403:409):reply({error:'La tienda no está disponible temporalmente.'},503);}
 const fields='id,buyer_id,seller_id,status,created_at,expires_at,paid_at,cancelled_at,items:pa_order_items(listing_id,title,slug,quantity,unit_price)';
 function safeOrder(order,actor){const {buyer_id,seller_id,...rest}=order; return {...rest,status:effectiveStatus(order),side:buyer_id===actor?'buyer':'seller'};}
-async function actorFor(request,db){const {user}=await getRequestUser(request);if(!user)return null;const {data,error}=await db.from('profiles').select('status').eq('id',user.id).maybeSingle();return !error&&data?.status==='active'?user:null;}
+async function actorFor(request,db){
+  const {user}=await getRequestUser(request);
+  if(!user||user.is_anonymous)return null;
+  const lookup=()=>db.from('profiles').select('status').eq('id',user.id).maybeSingle();
+  let {data,error}=await lookup();
+  if(error)return null;
+  if(!data){
+    // A confirmed new buyer may not have published an ad or saved a profile yet.
+    // Ignore a concurrent insert; never modify an existing suspended user's status.
+    if(!user.email_confirmed_at&&!user.phone_confirmed_at)return null;
+    const name=String(user.user_metadata?.full_name||user.user_metadata?.name||'').trim().slice(0,120);
+    const created=await db.from('profiles').upsert({id:user.id,full_name:name||null},{onConflict:'id',ignoreDuplicates:true});
+    if(created.error)return null;
+    ({data,error}=await lookup());
+  }
+  return !error&&data?.status==='active'?user:null;
+}
 
 export async function GET(request){
   if(!enabled())return reply({enabled:false});
