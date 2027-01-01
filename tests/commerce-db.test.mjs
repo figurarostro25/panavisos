@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+
+test('isolated PostgreSQL: company migration, stock, order lifecycle, permissions', async () => {
+  const db = new PGlite();
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+  const [seller,buyer,other,buyer2,category,property,l1,l2,l3,l4] = [1,2,3,4,5,6,7,8,9,10].map(id);
+  const query = (sql, params=[]) => db.query(sql,params);
+  const value = async (sql, params=[]) => Object.values((await query(sql,params)).rows[0])[0];
+  const config = (actor,listing,stock,hours=48,enabled=true) => value('select public.pa_save_inventory($1,$2,$3,$4,$5)',[actor,listing,enabled,stock,hours]);
+  const stock = listing => value('select public.pa_public_stock($1)',[listing]);
+  const items = (...rows) => rows.map(([listing_id,quantity,unit_price=45])=>({listing_id,quantity,unit_price}));
+  const order = (actor,req,cart) => value('select public.pa_create_order($1,$2,$3)',[actor,req,JSON.stringify(cart)]);
+  const action = (actor,orderId,a) => value('select public.pa_order_action($1,$2,$3)',[actor,orderId,a]);
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+      create schema auth; create table auth.users(id uuid primary key);
+      create table public.profiles(id uuid primary key,status text not null);
+      create table public.categories(id uuid primary key,slug text);
+      create table public.listings(id uuid primary key,user_id uuid,category_id uuid,slug text,title text,operation text,price numeric(12,2),status text,expires_at timestamptz);
+      grant usage on schema public to anon,authenticated,service_role;
+      grant select on public.profiles, public.categories, public.listings to service_role;
+      grant update on public.listings to service_role;`);
+    for (const u of [seller,buyer,other,buyer2]) { await query('insert into auth.users values($1)',[u]); await query("insert into profiles values($1,'active')",[u]); }
+    await query("insert into categories values($1,'marketplace'),($2,'bienes-raices')",[category,property]);
+    for(const [l,u,c] of [[l1,seller,category],[l2,seller,category],[l3,other,category],[l4,seller,property]])
+      await query("insert into listings values($1,$2,$3,$4,'Producto de prueba','Venta',45,'active',null)",[l,u,c,l]);
+    for(const file of ['upgrade-company-profiles.sql','upgrade-commerce.sql']) await db.exec(await readFile(new URL('../supabase/'+file,import.meta.url),'utf8'));
+    // Migration is rerunnable, without changing the original listings table.
+    await db.exec(await readFile(new URL('../supabase/upgrade-commerce.sql',import.meta.url),'utf8'));
+    await db.exec('set role service_role');
+    await query("insert into company_profiles(user_id,enabled,name) values($1,true,'Tienda prueba')",[seller]);
+    assert.equal(await value('select name from company_profiles where user_id=$1',[seller]),'Tienda prueba');
+    await query('update company_profiles set enabled=false where user_id=$1',[seller]);
+    assert.equal(await value('select enabled from company_profiles where user_id=$1',[seller]),false);
+    assert.equal(await stock(l1),null);
+    await assert.rejects(config(other,l1,2),/listing_not_eligible/);
+    await assert.rejects(config(seller,l4,1),/listing_not_eligible/);
+    await config(seller,l1,3,48); await config(seller,l2,2,12); await config(other,l3,1);
+    assert.equal((await stock(l1)).available,3);
+    await assert.rejects(order(seller,id(50),items([l1,1])),/own_listing/);
+    await assert.rejects(order(buyer,id(51),items([l1,1],[l3,1])),/mixed_sellers/);
+    await assert.rejects(order(buyer,id(52),items([l1,1,44])),/price_changed/);
+    await assert.rejects(order(buyer,id(53),items([l1,2],[l1,1])),/duplicate_item/);
+    const cart=items([l1,2],[l2,1]);
+    const o=await order(buyer,id(54),cart);
+    assert.equal(await order(buyer,id(54),cart),o);
+    await assert.rejects(order(buyer,id(54),items([l1,1])),/request_mismatch/);
+    assert.equal((await stock(l1)).available,1);
+    assert.equal((await stock(l2)).available,1);
+    const hours=await value('select extract(epoch from (expires_at-created_at))/3600 from pa_orders where id=$1',[o]);
+    assert(Number(hours)>11.99&&Number(hours)<=12.01);
+    await assert.rejects(order(buyer2,id(55),items([l1,2])),/insufficient_stock/);
+    await assert.rejects(config(seller,l1,1),/stock_below_reserved/);
+    await assert.rejects(action(buyer,o,'paid'),/forbidden/);
+    await assert.rejects(action(other,o,'cancelled'),/forbidden/);
+    await assert.rejects(value('select pa_send_order_message($1,$2,$3)',[other,o,'No autorizado']),/forbidden/);
+    assert(await value('select pa_send_order_message($1,$2,$3)',[buyer,o,'Pago por coordinar']));
+    assert.equal(await action(seller,o,'paid'),'paid');
+    assert.equal(await action(seller,o,'paid'),'paid');
+    assert.equal((await stock(l1)).available,1);
+    assert.equal(await value('select stock from pa_inventory where listing_id=$1',[l1]),1);
+    const exp=await order(buyer2,id(56),items([l1,1]));
+    assert.equal((await stock(l1)).available,0);
+    await query("update pa_orders set expires_at=now()-interval '1 second' where id=$1",[exp]);
+    assert.equal((await stock(l1)).available,1);
+    await assert.rejects(action(seller,exp,'paid'),/expired_order/);
+    const cancel=await order(buyer2,id(57),items([l1,1]));
+    assert.equal(await action(buyer2,cancel,'cancelled'),'cancelled');
+    assert.equal((await stock(l1)).available,1);
+    await config(seller,l1,1,48,false); assert.equal(await stock(l1),null);
+    await db.exec('reset role; set role anon');
+    await assert.rejects(query('select * from pa_orders'),/permission denied/);
+    await assert.rejects(query('select pa_public_stock($1)',[l1]),/permission denied/);
+    await assert.rejects(query('select * from company_profiles'),/permission denied/);
+    await db.exec('reset role; set role authenticated');
+    await assert.rejects(query('select * from pa_order_messages'),/permission denied/);
+    await assert.rejects(query('select pa_order_action($1,$2,$3)',[seller,o,'paid']),/permission denied/);
+  } finally {await db.close();}
+});

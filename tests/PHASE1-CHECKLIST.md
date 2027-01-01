@@ -16,3 +16,11 @@ Remaining before release:
 4. Implement and independently test commerce inventory/reservations, manual payment workflow and social distribution as remaining Phase 1 deliverables.
 
 The public sites and production data are unchanged. Do not merge or deploy this draft until staged acceptance.
+
+## Second delivery: commerce and company profile management
+
+- Local isolated PostgreSQL (PGlite) migration and re-run passed for company profiles, inventory, orders and messages. Verified service-role-only grants, disallowed property/third-party inventory edits, two-product reservation, insufficient stock, duplicate request prevention, price changes, per-seller cart, owner-only payment, repeated confirmation not decrementing twice, expiry, cancel and private order message authorization.
+- 9 automated Node tests pass; Next production build reports 43 generated pages. Integrated Next HTTP smoke using a synthetic Supabase REST/Auth adapter backed by PGlite passed real authorization request paths, profile save with forced owner, buyer checkout, seller messaging, paid state and access denial. Local smoke generated only synthetic orders.
+- Added opt-in initial inventory form, post-publication recovery link, cart, buyer/seller order panel, manually confirmed payment, seller inventory controls, company logo/cover file upload and company editor unavailable fallback. The new module has an explicit disabled-by-default server flag.
+- Real Vercel preview from delivery one previously verified against read-only public ads: listing, seller profile with two active ads, other sellers. New local browser check interrupted by an external telemetry connection blocked by the environment; do not circumvent. Latest commerce mobile/desktop visual and sign-in UI checks NOT completed. Cloudinary upload with real account, PostgREST permissions, actual Supabase session lifecycle, and simultaneous separate DB connections still need staging verification. No migrations applied to production; no commerce activation.
+- Rango Media and Anunvia were not edited by this second delivery; social automation remains separate.

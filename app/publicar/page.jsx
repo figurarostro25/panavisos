@@ -10,6 +10,8 @@ import { fetchCategoriesWithRetry, readCachedCategories } from "@/lib/categoryCa
 import { findPublishCategoryGroup, getPublishCategoryGroups } from "@/lib/publishCategories";
 import { isPropertyCategory, isServiceCategory as categoryIsService } from "@/lib/catalogSections";
 import { getListingContactLinks } from "@/lib/externalLinks";
+import { eligible as commerceEligible } from "@/lib/commerce/cart.mjs";
+import { commerceFetch } from "@/app/commerce/client";
 
 const DEFAULT_MAX_IMAGES = 5;
 
@@ -61,6 +63,9 @@ export default function PublicarPage() {
   const [categoriesError, setCategoriesError] = useState("");
   const [categoriesReloadKey, setCategoriesReloadKey] = useState(0);
   const [form, setForm] = useState(emptyForm);
+  const [commerceEnabled,setCommerceEnabled]=useState(false);
+  const [inventory,setInventory]=useState({enabled:false,stock:1,reservation_hours:48});
+  useEffect(()=>{commerceFetch('?availability=1').then(p=>setCommerceEnabled(p.enabled===true)).catch(()=>{});},[]);
   const [step, setStep] = useState(1);
   const [publishType, setPublishType] = useState("");
   const [authReturnPath, setAuthReturnPath] = useState("/publicar");
@@ -213,6 +218,7 @@ export default function PublicarPage() {
   }
 
   const selectedCategory = categories.find((category) => category.id === form.category_id);
+  const canConfigureInventory=commerceEnabled&&!editingId&&commerceEligible({...form,category:selectedCategory});
   const publishCategoryGroups = useMemo(() => getPublishCategoryGroups(categories), [categories]);
   const selectedPublishGroup = findPublishCategoryGroup(publishCategoryGroups, form.category_id);
   const activePublishGroup =
@@ -446,6 +452,7 @@ export default function PublicarPage() {
     setSaving(true);
     setError("");
     setMessage("");
+    if(canConfigureInventory&&inventory.enabled&&(!Number.isInteger(Number(inventory.stock))||Number(inventory.stock)<1||Number(inventory.stock)>100000||!Number.isInteger(Number(inventory.reservation_hours))||Number(inventory.reservation_hours)<1||Number(inventory.reservation_hours)>168)){setSaving(false);setError('Revisa el inventario y las horas de reserva.');return;}
 
     if (!session?.access_token) {
       setSaving(false);
@@ -499,6 +506,13 @@ export default function PublicarPage() {
       return;
     }
 
+    if(canConfigureInventory&&inventory.enabled&&result.listing?.id){
+      setSaving(true);
+      // The classified is already saved. Never retry creation if the separate, optional inventory step fails.
+      try{await commerceFetch('',session.access_token,{action:'inventory',listing_id:result.listing.id,enabled:true,stock:Number(inventory.stock),reservation_hours:Number(inventory.reservation_hours)});router.push('/cuenta?tab=pedidos&inventario=1&inventario_saved=1');}
+      catch{router.push('/cuenta?tab=pedidos&inventario=1&inventario_error=1');}
+      return;
+    }
     router.push(editingId ? "/cuenta?updated=1" : "/cuenta?published=1");
   }
 
@@ -851,6 +865,7 @@ export default function PublicarPage() {
 
           {currentStep === 3 ? (
             <div className="step-pane">
+              {canConfigureInventory&&<section className="commerce-card"><h2>Modalidad de venta</h2><label className="company-toggle"><input type="checkbox" checked={inventory.enabled} onChange={e=>setInventory(i=>({...i,enabled:e.target.checked}))}/> Permitir compras con inventario y reserva</label>{inventory.enabled&&<><div className="commerce-fields"><label className="field"><span>Unidades disponibles</span><input required type="number" min="1" max="100000" value={inventory.stock} onChange={e=>setInventory(i=>({...i,stock:e.target.value}))}/></label><label className="field"><span>Horas para coordinar el pago</span><input required type="number" min="1" max="168" value={inventory.reservation_hours} onChange={e=>setInventory(i=>({...i,reservation_hours:e.target.value}))}/></label></div><p className="muted">El comprador reserva unidades y contacta contigo. Tú confirmas el pago recibido. Sin cobro automático.</p></>}</section>}
               <div className="review-card">
               <h2>{editingId ? "Enviar cambios" : "Publicar en PanAvisos"}</h2>
               <p className="muted">Tu anuncio se publicará de inmediato. No se borra lo que llenaste si vuelves atrás.</p>

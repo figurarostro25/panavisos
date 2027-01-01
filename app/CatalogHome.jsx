@@ -12,6 +12,8 @@ import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib
 import ListingSocialLinks from "@/app/ListingSocialLinks";
 import { CompanyRail, ModalDiscovery } from "./SellerDiscovery";
 import DirectContact from "./DirectContact";
+import BuyBox from "./commerce/BuyBox";
+import CartLink from "./commerce/CartLink";
 import { sellerName } from "@/lib/sellerPresentation.mjs";
 import { listingPriceLabel, money, provinces, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
@@ -1453,6 +1455,7 @@ function Topbar({ onHome, profile, section, accountOpen, inquiryCount = 0, onOpe
           {primaryCatalogGroups.map((group) => <span key={group.key}>{group.label}</span>)}
         </div>}
         <nav className="top-actions">
+          <CartLink/>
           {profile ? null : <Link className="desktop-top-link" href="/cuenta">Mi cuenta</Link>}
           {profile ? <NotificationLink count={inquiryCount} /> : null}
           <AccountButton profile={profile} open={accountOpen} onOpen={onOpenAccount} />
@@ -2377,6 +2380,7 @@ function ListingDetail({ listing, listings = [], profile, onHome, onClose, initi
             ) : null}
             <p className="muted listing-detail-location">⌖ {[listing.district, listing.province].filter(Boolean).join(", ") || "Panamá"} <span className="detail-condition">{listingConditionLabel(listing)}</span></p>
 
+            {!closed && !isPlaceholder && <BuyBox listing={listing}/>}
             <div className="detail-actions">
               {!isPlaceholder ? (
                 <button className="primary listing-message-action" type="button" onClick={openContactForm}>

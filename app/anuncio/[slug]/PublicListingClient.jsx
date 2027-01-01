@@ -9,6 +9,7 @@ import { listingPriceLabel, money, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
 import { DiscoveryCards } from "@/app/SellerDiscovery";
 import DirectContact from "@/app/DirectContact";
+import BuyBox from "@/app/commerce/BuyBox";
 import { sellerName as displaySellerName } from "@/lib/sellerPresentation.mjs";
 
 export default function PublicListingPage({ initialPayload }) {
@@ -150,6 +151,7 @@ function ListingMiniWeb({ listing }) {
         <span className="eyebrow">{listing.operation === "Busco" ? "Yo busco" : listing.category?.name || "Anuncio"}</span>
         <p className="muted listing-detail-location">⌖ {[listing.district, listing.province].filter(Boolean).join(", ") || "Panamá"} <span className="detail-condition">{listingConditionLabel(listing)}</span></p>
 
+        {!closed && <BuyBox listing={listing}/>}
         {!closed ? <><a className="primary mobile-detail-contact" href="#seller-contact">{listing.operation === "Busco" ? "Ofrecer una opción" : "Contactar vendedor"}</a><ListingInquiryForm listing={listing} sellerName={sellerName} /></> : null}
 
         <div className="share-actions">

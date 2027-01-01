@@ -20,7 +20,7 @@ export async function PUT(request) {
   if (!user) return reply({ error: "Inicia sesión." }, 401);
   const supabase = getSupabaseAdmin();
   const { data: account, error: accountError } = await supabase.from("profiles").select("status").eq("id", user.id).maybeSingle();
-  if (accountError || account?.status === "blocked") return reply({ error: "No se puede modificar este perfil." }, 403);
+  if (accountError || account?.status !== "active") return reply({ error: "No se puede modificar este perfil." }, 403);
   let company;
   try { company = companyInput(await request.json()); }
   catch (error) { return reply({ error: error.message }, 400); }
