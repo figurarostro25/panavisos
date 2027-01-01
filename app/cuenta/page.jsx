@@ -5,6 +5,7 @@ import Link from "next/link";
 import { listingPriceLabel } from "@/lib/format";
 import { completeOAuthRedirect, getSupabaseBrowser } from "@/lib/supabaseBrowser";
 import { getAuthRedirectOrigin } from "@/lib/site";
+import CompanyEditor from "@/app/CompanyEditor";
 
 export default function AccountPage() {
   const [session, setSession] = useState(null);
@@ -648,6 +649,7 @@ export default function AccountPage() {
                       Guardar datos
                     </button>
                   </form>
+                  <CompanyEditor key={session.user.id} session={session} avatar={profile?.avatar}/>
                 </section>
               ) : null}
               <button className="text-button" type="button" onClick={logout}>

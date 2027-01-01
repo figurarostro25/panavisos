@@ -10,6 +10,9 @@ import { AppearanceSelector } from "./AppearanceClock";
 import PhotoLightbox from "./PhotoLightbox";
 import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib/catalogPresentation.mjs";
 import ListingSocialLinks from "@/app/ListingSocialLinks";
+import { CompanyRail, ModalDiscovery } from "./SellerDiscovery";
+import DirectContact from "./DirectContact";
+import { sellerName } from "@/lib/sellerPresentation.mjs";
 import { listingPriceLabel, money, provinces, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
 import { distanceInKm } from "@/lib/locations";
@@ -65,7 +68,7 @@ function propertyDisplayType(listing) {
   return "";
 }
 
-const catalogCacheKey = "panavisos-public-catalog-v1";
+const catalogCacheKey = "panavisos-public-catalog-v2";
 const nearbyOption = "__nearby__";
 const nearbyRadius = 25;
 const comarcaNames = new Set(["Guna Yala", "Ngabe-Bugle", "Embera-Wounaan"]);
@@ -275,6 +278,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
     let hasSavedCatalog = false;
 
     try {
+      window.localStorage.removeItem("panavisos-public-catalog-v1");
       const saved = JSON.parse(window.localStorage.getItem(catalogCacheKey) || "null");
       if (saved && Array.isArray(saved.categories) && Array.isArray(saved.listings) && Array.isArray(saved.banners)) {
         hasSavedCatalog = true;
@@ -963,6 +967,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           </section>
         </section>
 
+        {section !== "properties" ? <CompanyRail listings={orderedListings.filter(item => !isPropertyListing(item))} /> : null}
         {section === "home" ? <SearchRequestBand /> : null}
 
         {overflowBanners.length ? (
@@ -990,8 +995,10 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
       ) : null}
       {selected ? (
         <ListingDetail
+          key={selected.id}
           onHome={handleHomeClick}
           listing={selected}
+          listings={listings}
           profile={profile}
           initialContact={selectedContact}
           onClose={() => { setSelected(null); setSelectedContact(false); }}
@@ -2226,7 +2233,7 @@ function PropertyListingCard({ listing, onSelect, now }) {
   );
 }
 
-function ListingDetail({ listing, profile, onHome, onClose, initialContact = false }) {
+function ListingDetail({ listing, listings = [], profile, onHome, onClose, initialContact = false }) {
   const [activeImage, setActiveImage] = useState(0);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
@@ -2391,6 +2398,7 @@ function ListingDetail({ listing, profile, onHome, onClose, initialContact = fal
                 </a>
               ) : null}
               {!isPlaceholder ? <ListingSocialLinks listing={listing} /> : null}
+              {!isPlaceholder && <DirectContact listing={listing}/>}
               <Link className={isPlaceholder ? "primary" : "secondary"} href={isPlaceholder ? "/publicar" : `/anuncio/${listing.slug}`}>
                 {isPlaceholder ? "Publicar aquí" : "Ver anuncio completo"}
               </Link>
@@ -2422,6 +2430,8 @@ function ListingDetail({ listing, profile, onHome, onClose, initialContact = fal
                 <FeedbackForm profile={profile} listing={listing} compact />
               </div>
             ) : null}
+
+            {!isPlaceholder ? <ModalDiscovery listing={listing} listings={listings} /> : null}
 
             <h3>Detalles</h3>
             <dl className="detail-list">
@@ -2489,7 +2499,7 @@ function ListingDetail({ listing, profile, onHome, onClose, initialContact = fal
                   <span className="avatar-badge">{initials(listing.profile?.full_name || listing.advertiser_name || "A")}</span>
                 )}
                 <div>
-                  <h3>{listing.profile?.full_name || listing.advertiser_name || "Anunciante PanAvisos"}</h3>
+                  <h3>{sellerName(listing)}</h3>
                   {listing.profile?.profession ? <p className="muted">{listing.profile.profession}</p> : null}
                   {listing.profile?.bio ? <p className="seller-panel-bio">{listing.profile.bio}</p> : null}
                   <Link className="secondary compact-link" href={`/vendedor/${listing.user_id}`}>

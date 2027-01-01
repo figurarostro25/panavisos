@@ -864,12 +864,12 @@ export default function PublicarPage() {
                     Confirmo que soy responsable por la información, fotos, precio y condiciones de este anuncio. Entiendo que PanAvisos solo facilita la publicación y el contacto.
                   </span>
                 </label>
-                {form.operation === "Busco" ? (
+                {(
                   <label className="responsibility-check">
                     <input type="checkbox" checked={form.public_contact_consent} onChange={(event) => setForm({ ...form, public_contact_consent: event.target.checked })} />
-                    <span>Autorizo publicar esta búsqueda y mostrar públicamente mi nombre y WhatsApp para que me contacten. Puedo retirar el anuncio desde mi cuenta.</span>
+                    <span>Autorizo mostrar el contacto que indiqué en el anuncio. Los anuncios inmobiliarios requieren iniciar sesión para ver el contacto. Puedo retirar el anuncio desde mi cuenta.</span>
                   </label>
-                ) : null}
+                )}
                 <div className="review-row">
                   <span>Título</span>
                   <strong>{form.title || "Sin título"}</strong>

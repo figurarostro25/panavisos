@@ -1,0 +1,18 @@
+# Phase 1 preliminary validation
+
+Draft scope: seller navigation, opt-in commercial profiles, explicit public field lists, contact reveal endpoint. No production migration or deployment.
+
+Observed:
+- Next.js 15.5.22 production build passed (42 static pages; listing detail and API dynamic routes compiled).
+- 5 node unit tests passed: related ads, closed/expired exclusion, missing seller, deduped commercial rail, name and URL safety.
+- Synthetic local Next + mock REST smoke passed: homepage catalog, same-seller and related ads, unauthorized company/contact access, no direct contact columns in catalog response.
+- Desktop 1440px: opened listing modal, existing message CTA, public link, profile and recommendation links rendered; internal scrolling, no page horizontal overflow.
+- Mobile 390px: opened modal; verified scroll width 390px, contact form opened, recommendations rendered; closed using back button with body scrolling restored. Test server was interrupted before completing full seller-page navigation and login. Missing synthetic photo is intentional; one logo failed to load when server interrupted, not yet verified after restart.
+
+Remaining before release:
+1. Apply additive company_profiles migration in staging, test save/edit/disable on an authenticated account, active catalog counts, ownership checks, link navigation, share.
+2. Test account/signup, publishing/editing, admin flows, authorized contact reveal, direct API access grants and cache behavior across PanAvisos and Anunvia. Review existing contact consent and avoid silently changing legacy behavior. Do not apply shared database grants until both sites pass.
+3. Confirm authenticated contact access and no private account data leakage, including user-authored content. Validate mobile at 320/390/430px, tablet and desktop, with actual images and multiple sellers, dark mode.
+4. Implement and independently test commerce inventory/reservations, manual payment workflow and social distribution as remaining Phase 1 deliverables.
+
+The public sites and production data are unchanged. Do not merge or deploy this draft until staged acceptance.
