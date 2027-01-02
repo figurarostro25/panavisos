@@ -879,7 +879,7 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
                       ? "Servicios y empleos"
                       : sectionCopy.resultsTitle}
                 </strong>
-                {!loading && !catalogError ? <span className="muted"> - {listings.length} anuncios</span> : null}
+                {!loading && !catalogError ? <span className="muted"> - {listings.filter(item => !item.is_placeholder).length} anuncios</span> : null}
               </div>
               <div className="listing-tools">
                  <CatalogLocationSelect className="mobile-location-toggle" value={catalogLocationValue} locating={locating} onChange={chooseCatalogLocation} />
@@ -2097,6 +2097,7 @@ function SiteFooter() {
         <nav>
           <strong>Tu cuenta</strong>
           <Link href="/publicar">Publicar anuncio</Link>
+          <Link href="/planes">Beneficios gratuitos</Link>
           <Link href="/yo-busco">Publicar lo que busco</Link>
 
           <Link href="/cuenta?tab=anuncios">Mis anuncios</Link>

@@ -16,3 +16,10 @@ test("explicit product scope and clear stock label",()=>{
   assert.equal(listingQuantityLabel({...listing,available_quantity:1}),"1 unidad disponible");
   assert.equal(listingQuantityLabel({...listing,available_quantity:4}),"4 unidades disponibles");
 });
+
+import {listingConditionLabel} from "../lib/catalogPresentation.mjs";
+test("catalog label matches zero stock and promotional spaces",()=>{
+  assert.equal(listingConditionLabel({operation:"Venta",category:{slug:"marketplace"},available_quantity:0,item_condition:"Nuevo"}),"Agotado");
+  assert.equal(listingConditionLabel({is_placeholder:true}),"Espacio para anunciar");
+  assert.equal(listingConditionLabel({operation:"Venta",category:{slug:"marketplace"},available_quantity:2,item_condition:"Nuevo"}),"Nuevo");
+});
