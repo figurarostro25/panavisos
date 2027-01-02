@@ -24,3 +24,10 @@ The public sites and production data are unchanged. Do not merge or deploy this 
 - Added opt-in initial inventory form, post-publication recovery link, cart, buyer/seller order panel, manually confirmed payment, seller inventory controls, company logo/cover file upload and company editor unavailable fallback. The new module has an explicit disabled-by-default server flag.
 - Real Vercel preview from delivery one previously verified against read-only public ads: listing, seller profile with two active ads, other sellers. New local browser check interrupted by an external telemetry connection blocked by the environment; do not circumvent. Latest commerce mobile/desktop visual and sign-in UI checks NOT completed. Cloudinary upload with real account, PostgREST permissions, actual Supabase session lifecycle, and simultaneous separate DB connections still need staging verification. No migrations applied to production; no commerce activation.
 - Rango Media and Anunvia were not edited by this second delivery; social automation remains separate.
+
+## Scope revised on 2027-01-02
+- Home company rail paused until placement/slots policies are defined.
+- Shopping cart, orders, payments and reservations removed from release. Prior prototype preserved in commit 9c27ada019065225da86e661f26849695f3e585d for a separate project.
+- Informational quantity only: optional, manual owner edit, zero = out of stock. Additive nullable quantity migration; no automatic purchase/decrement.
+- Free publications and premium courtesy benefits, no platform charges or commission; prices of advertised products remain. Preserve existing featured flags; new listings are not automatically featured.
+- Production schema is shared with Anunvia: require separate release authorization. No production schema changes for commerce.

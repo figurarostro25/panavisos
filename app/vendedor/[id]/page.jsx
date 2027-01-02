@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
+import { listingQuantityLabel } from "@/lib/listingQuantity.mjs";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { listingPriceLabel } from "@/lib/format";
@@ -132,6 +133,7 @@ function PublicListingCard({ listing }) {
         {closed ? <span className={`small-status-ribbon ${listing.status}`}>{closed}</span> : null}
       </span>
       <strong>{listingPriceLabel(listing)}</strong>
+      {listingQuantityLabel(listing) && <small>{listingQuantityLabel(listing)}</small>}
       <span>{listing.title}</span>
       <small>{listing.district}, {listing.province}</small>
     </Link>

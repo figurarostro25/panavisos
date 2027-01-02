@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { validateListingQuantity } from "@/lib/listingQuantityServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { listingPayload, replaceImages } from "@/lib/listings";
 import { getRequestUser } from "@/lib/requestUser";
@@ -58,6 +59,9 @@ export async function PATCH(request, { params }) {
     return NextResponse.json({ listing, status: listing?.status || nextStatus });
   }
 
+  const quantity = await validateListingQuantity(supabase, body);
+  if (quantity.error) return NextResponse.json({error:quantity.error}, {status:400});
+
   const payload = listingPayload(
     {
       ...body,
@@ -69,6 +73,7 @@ export async function PATCH(request, { params }) {
     existing.slug
   );
 
+  if (Object.hasOwn(body, "available_quantity")) payload.available_quantity = quantity.value;
   const { error } = await supabase.from("listings").update(payload).eq("id", id).eq("user_id", user.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 

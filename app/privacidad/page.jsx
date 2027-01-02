@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 export const metadata = {
   title: "Privacidad | PanAvisos",
@@ -52,6 +52,8 @@ export default function PrivacyPage() {
           Si eliges llamar o abrir WhatsApp, serás dirigido a ese servicio para contactar directamente al anunciante.
         </p>
 
+        <h2>Perfiles públicos y disponibilidad</h2>
+        <p>El nombre público, la identidad comercial elegida, las imágenes del perfil de empresa, los anuncios activos y las cantidades que el anunciante decida publicar pueden mostrarse en el catálogo y su perfil público. Los datos de contacto directo se habilitan según las autorizaciones y requisitos de acceso del sitio. PanAvisos no procesa pagos entre usuarios.</p>
         <h2>Control de publicaciones</h2>
         <p>
           Los anunciantes pueden solicitar ajustes o eliminacion de contenido. PanAvisos puede conservar registros

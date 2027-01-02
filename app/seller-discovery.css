@@ -30,3 +30,5 @@
 .direct-contact-links{display:grid;gap:7px;min-width:0;width:100%}
 [data-theme="dark"] .company-tile{background:#18262f}
 @media(max-width:600px){.company-tile{flex-basis:115px}.company-tile img,.company-initial{width:54px;height:54px}.seller-filter input,.seller-filter select{flex-basis:100%}.seller-discovery .section-heading{gap:8px}.seller-quick-link{margin-top:6px}}
+
+.listing-quantity{font-size:.9rem;font-weight:600;margin:.5rem 0;color:var(--muted,#52626a)}

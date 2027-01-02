@@ -6,7 +6,7 @@ import { listingPriceLabel } from "@/lib/format";
 import { completeOAuthRedirect, getSupabaseBrowser } from "@/lib/supabaseBrowser";
 import { getAuthRedirectOrigin } from "@/lib/site";
 import CompanyEditor from "@/app/CompanyEditor";
-import CommercePanel from "@/app/commerce/CommercePanel";
+import { listingQuantityLabel } from "@/lib/listingQuantity.mjs";
 
 export default function AccountPage() {
   const [session, setSession] = useState(null);
@@ -39,8 +39,7 @@ export default function AccountPage() {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     const nextPath = safeNextPath(urlParams.get("next"));
     const requestedTab = normalizeAccountTab(urlParams.get("tab"));
-    if(urlParams.get('inventario_saved')==='1')setMessage('Anuncio publicado e inventario habilitado.');
-    if(urlParams.get('inventario_error')==='1')setMessage('Tu anuncio ya se publicó. No pudimos activar el inventario; configúralo aquí sin volver a publicar.');
+
     if (urlParams.get("mode") === "register") setAuthMode("register");
     if (requestedTab) setActiveTab(requestedTab);
     const cameFromOAuth = urlParams.has("code") && !urlParams.get("type");
@@ -526,11 +525,9 @@ export default function AccountPage() {
                 <button className={activeTab === "profile" ? "active" : ""} type="button" onClick={() => selectAccountTab("profile")}>
                   Perfil
                 </button>
-                <button className={activeTab === "commerce" ? "active" : ""} type="button" onClick={() => selectAccountTab("commerce")}>
-                  Compras y ventas
-                </button>
+
               </div>
-              {activeTab === "commerce" && <CommercePanel key={session.user.id} session={session} listings={listings}/>}
+
               {activeTab === "messages" ? (
                 <section className="my-inquiries-section account-tab-panel" id="mensajes">
                   <div className="section-head compact-head">
@@ -769,7 +766,7 @@ function normalizeAccountTab(value) {
   if (["mensajes", "messages", "inbox"].includes(text)) return "messages";
   if (["anuncios", "listings", "mis-anuncios"].includes(text)) return "listings";
   if (["perfil", "profile", "contacto"].includes(text)) return "profile";
-  if (["pedidos", "commerce", "compras", "ventas"].includes(text)) return "commerce";
+  if (["pedidos", "commerce", "compras", "ventas"].includes(text)) return "listings";
   return "";
 }
 
@@ -777,7 +774,7 @@ function accountTabParam(tab) {
   const params = {
     messages: "mensajes",
     listings: "anuncios",
-    profile: "perfil", commerce: "pedidos"
+    profile: "perfil"
   };
   return params[tab] || "mensajes";
 }
@@ -810,6 +807,7 @@ function AccountListingCard({ listing, onStatusChange }) {
           <p className="muted">{listing.district || "Sin ubicación"}, {listing.province}</p>
         </div>
         <strong>{listingPriceLabel(listing)}</strong>
+        {listingQuantityLabel(listing) && <p className="listing-quantity">{listingQuantityLabel(listing)}</p>}
         <div className="account-listing-actions">
           {listing.slug && !isArchived ? (
             <Link className="secondary" href={`/anuncio/${listing.slug}`}>

@@ -10,10 +10,9 @@ import { AppearanceSelector } from "./AppearanceClock";
 import PhotoLightbox from "./PhotoLightbox";
 import { isRecentListing, listingConditionLabel, catalogPriceLabel } from "@/lib/catalogPresentation.mjs";
 import ListingSocialLinks from "@/app/ListingSocialLinks";
-import { CompanyRail, ModalDiscovery } from "./SellerDiscovery";
+import { ModalDiscovery } from "./SellerDiscovery";
+import { listingQuantityLabel } from "@/lib/listingQuantity.mjs";
 import DirectContact from "./DirectContact";
-import BuyBox from "./commerce/BuyBox";
-import CartLink from "./commerce/CartLink";
 import { sellerName } from "@/lib/sellerPresentation.mjs";
 import { listingPriceLabel, money, provinces, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
@@ -135,10 +134,10 @@ const demoHeroBanners = [
   },
   {
     id: "demo-banner-founders",
-    eyebrow: "Cuentas fundadoras",
-    title: "Beneficios Premium gratis hasta por 1 año",
-    subtitle: "Crea tu cuenta, publica al menos 5 anuncios y participa por mayor visibilidad durante el lanzamiento.",
-    cta_label: "Comenzar mis 5 anuncios",
+    eyebrow: "Anuncios gratis",
+    title: "Beneficios Premium gratis por tiempo limitado",
+    subtitle: "Crea tu cuenta y publica gratis. Aprovecha los beneficios Premium de cortesía por tiempo limitado.",
+    cta_label: "Publicar gratis",
     cta_url: "/publicar",
     image_url: "/media/campaigns/cuentas-fundadoras.webp",
     placement: "home",
@@ -217,8 +216,8 @@ const demoOverflowBanners = [
   },
   {
     id: "demo-overflow-featured",
-    eyebrow: "Cuenta fundadora",
-    title: "Prueba un anuncio destacado sin costo inicial",
+    eyebrow: "Anuncios gratis",
+    title: "Anuncios destacados de cortesía",
     cta_label: "Ver beneficios",
     cta_url: "/planes",
     image_url: "/media/campaigns/cuentas-fundadoras.webp",
@@ -969,7 +968,6 @@ export function CatalogHome({ section = "home", initialListingGroup = "", initia
           </section>
         </section>
 
-        {section !== "properties" ? <CompanyRail listings={orderedListings.filter(item => !isPropertyListing(item))} /> : null}
         {section === "home" ? <SearchRequestBand /> : null}
 
         {overflowBanners.length ? (
@@ -1144,8 +1142,8 @@ function PopularNeeds({ needs, categories }) {
 function PublishingBenefits() {
   const benefits = [
     {
-      title: "Visibilidad fundadora",
-      copy: "Las primeras 100 cuentas pueden acceder a anuncios destacados de cortesía durante el lanzamiento."
+      title: "Beneficios Premium gratis",
+      copy: "Aprovecha la etapa gratuita. Los destacados de cortesía están sujetos a disponibilidad y revisión."
     },
     {
       title: "Contacto directo",
@@ -1169,7 +1167,7 @@ function PublishingBenefits() {
         <p>PanAvisos te ayuda a presentar mejor lo que vendes, alquilas u ofreces, incluso si todavía no tienes una página web.</p>
         <div className="publishing-benefits-actions">
           <Link className="primary" href="/publicar">Publicar mi primer anuncio</Link>
-          <Link className="secondary" href="/planes">Ver beneficios fundadores</Link>
+          <Link className="secondary" href="/planes">Ver beneficios gratuitos</Link>
         </div>
       </div>
       <div className="publishing-benefits-list">
@@ -1455,7 +1453,7 @@ function Topbar({ onHome, profile, section, accountOpen, inquiryCount = 0, onOpe
           {primaryCatalogGroups.map((group) => <span key={group.key}>{group.label}</span>)}
         </div>}
         <nav className="top-actions">
-          <CartLink/>
+
           {profile ? null : <Link className="desktop-top-link" href="/cuenta">Mi cuenta</Link>}
           {profile ? <NotificationLink count={inquiryCount} /> : null}
           <AccountButton profile={profile} open={accountOpen} onOpen={onOpenAccount} />
@@ -2380,7 +2378,7 @@ function ListingDetail({ listing, listings = [], profile, onHome, onClose, initi
             ) : null}
             <p className="muted listing-detail-location">⌖ {[listing.district, listing.province].filter(Boolean).join(", ") || "Panamá"} <span className="detail-condition">{listingConditionLabel(listing)}</span></p>
 
-            {!closed && !isPlaceholder && <BuyBox listing={listing}/>}
+            {!closed && !isPlaceholder && listingQuantityLabel(listing) && <p className="listing-quantity">{listingQuantityLabel(listing)}</p>}
             <div className="detail-actions">
               {!isPlaceholder ? (
                 <button className="primary listing-message-action" type="button" onClick={openContactForm}>

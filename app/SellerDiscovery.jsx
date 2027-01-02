@@ -1,24 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { listingQuantityLabel } from "@/lib/listingQuantity.mjs";
 import { useMemo } from "react";
 import { listingPriceLabel } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
-import { companiesFromListings, isSafeHttpUrl, recommendations, sellerName } from "@/lib/sellerPresentation.mjs";
-
-export function CompanyRail({ listings }) {
-  const companies = useMemo(() => companiesFromListings(listings), [listings]);
-  if (!companies.length) return null;
-  return <section className="company-discovery" aria-label="Empresas en PanAvisos">
-    <h2>Empresas en PanAvisos</h2>
-    <div className="company-rail">
-      {companies.map(company => <Link className="company-tile" key={company.user_id} href={`/vendedor/${company.user_id}`}>
-        {isSafeHttpUrl(company.logo_url) ? <img src={optimizeImageUrl(company.logo_url, 160)} alt="" loading="lazy" /> : <span className="company-initial">{company.name.slice(0,2).toUpperCase()}</span>}
-        <strong>{company.name}</strong><small>{company.count} anuncios</small>
-      </Link>)}
-    </div>
-  </section>;
-}
+import { recommendations, sellerName } from "@/lib/sellerPresentation.mjs";
 
 export function DiscoveryCards({ title, listings = [], compact = false, sellerId }) {
   if (!listings.length) return null;
@@ -32,7 +19,7 @@ export function DiscoveryCards({ title, listings = [], compact = false, sellerId
         const image = optimizeImageUrl([...(item.images || [])].sort((a,b) => a.position - b.position)[0]?.url, 320);
         return <Link className={compact ? "discovery-mini-card" : "public-listing-card"} href={`/anuncio/${item.slug}`} key={item.id}>
           <span className="public-card-media">{image ? <img src={image} alt="" loading="lazy" /> : <span className="mini-image-placeholder">A</span>}</span>
-          <span className="discovery-card-copy"><strong>{listingPriceLabel(item)}</strong><span>{item.title}</span><small>{[item.district,item.province].filter(Boolean).join(", ")}</small></span>
+          <span className="discovery-card-copy"><strong>{listingPriceLabel(item)}</strong><span>{item.title}</span>{listingQuantityLabel(item) && <small>{listingQuantityLabel(item)}</small>}<small>{[item.district,item.province].filter(Boolean).join(", ")}</small></span>
         </Link>;
       })}
     </div>

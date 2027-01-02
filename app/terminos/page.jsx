@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 export const metadata = {
   title: "Términos | PanAvisos",
@@ -19,6 +19,9 @@ export default function TermsPage() {
           informacion, precio, imágenes, disponibilidad y condiciones de su publicación.
         </p>
 
+        <h2>Servicio gratuito y beneficios Premium</h2>
+        <p>PanAvisos es un proyecto de apoyo a la comunidad. Durante esta etapa no cobramos por publicar anuncios, crear perfiles ni acceder a los beneficios Premium habilitados. Los destacados se ofrecen de cortesía, por tiempo limitado y sujetos a disponibilidad y revisión.</p>
+        <p>La etapa gratuita puede cambiar mediante comunicación previa. Cualquier servicio de pago futuro será opcional y requerirá aceptación expresa; no se aplicarán cobros retroactivos ni automáticos. PanAvisos no procesa compras ni pagos entre usuarios y no cobra comisiones por sus transacciones. Los precios y condiciones publicados son responsabilidad de cada anunciante.</p>
         <h2>Uso de la plataforma</h2>
         <p>
           No se permiten publicaciones falsas, contenido ilegal, ofensivo, engañoso o que infrinja derechos de terceros.
