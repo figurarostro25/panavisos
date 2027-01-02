@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { validateListingQuantity } from "@/lib/listingQuantityServer";
 import { listingPayload, replaceImages, uniqueSlug } from "@/lib/listings";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -60,6 +61,8 @@ export async function POST(request) {
     return NextResponse.json({ error: "Debes iniciar sesión para publicar." }, { status: 401 });
   }
 
+  const quantity = await validateListingQuantity(supabase, body);
+  if (quantity.error) return NextResponse.json({error:quantity.error}, {status:400});
   const user = authData.user;
   const metadata = user.user_metadata || {};
   const { data: existingProfile } = await supabase
@@ -91,10 +94,6 @@ export async function POST(request) {
 
   if (profileError) return NextResponse.json({ error: profileError.message }, { status: 500 });
 
-  const { count: profileCount } = await supabase
-    .from("profiles")
-    .select("id", { count: "exact", head: true });
-  const founderCourtesy = !profileCount || profileCount <= 100;
 
   const payload = listingPayload(
     {
@@ -105,11 +104,13 @@ export async function POST(request) {
       advertiser_email: user.email,
       whatsapp: advertiserPhone,
       status: "active",
-      featured: founderCourtesy && body.featured !== false,
+      featured: false,
       expires_at: body.expires_at || defaultExpiresAt()
     },
     uniqueSlug(body.title)
   );
+
+  if (Object.hasOwn(body, "available_quantity")) payload.available_quantity = quantity.value;
 
   const { data: listing, error } = await supabase
     .from("listings")

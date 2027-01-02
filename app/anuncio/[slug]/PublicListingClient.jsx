@@ -7,6 +7,10 @@ import PhotoLightbox from "@/app/PhotoLightbox";
 import { listingConditionLabel } from "@/lib/catalogPresentation.mjs";
 import { listingPriceLabel, money, whatsappDialNumber } from "@/lib/format";
 import { optimizeImageUrl } from "@/lib/images";
+import { DiscoveryCards } from "@/app/SellerDiscovery";
+import DirectContact from "@/app/DirectContact";
+import { listingQuantityLabel } from "@/lib/listingQuantity.mjs";
+import { sellerName as displaySellerName } from "@/lib/sellerPresentation.mjs";
 
 export default function PublicListingPage({ initialPayload }) {
   const [payload] = useState(initialPayload || { listing: null, sellerListings: [] });
@@ -19,6 +23,8 @@ export default function PublicListingPage({ initialPayload }) {
           <>
             <ListingMiniWeb listing={payload.listing} />
             <SellerMore listing={payload.listing} sellerListings={payload.sellerListings} />
+            <DiscoveryCards title="También te puede interesar" listings={payload.relatedListings || []}/>
+            <Link className="secondary compact-link" href="/">Explorar todos los anuncios</Link>
           </>
         ) : null}
       </main>
@@ -68,7 +74,7 @@ function ListingMiniWeb({ listing }) {
   const whatsappMessage = encodeURIComponent(listing.operation === "Busco"
     ? `Hola, vi tu búsqueda en PanAvisos: ${listing.title}. Tengo una opción que puede interesarte.`
     : `Hola, vi este anuncio en PanAvisos: ${listing.title}. Sigue disponible?`);
-  const sellerName = listing.profile?.full_name || listing.advertiser_name || "Anunciante PanAvisos";
+  const sellerName = displaySellerName(listing);
   const showRealEstateFacts = listing.category?.slug === "bienes-raices";
   const closed = closedStatus(listing.status, listing.operation);
 
@@ -145,6 +151,7 @@ function ListingMiniWeb({ listing }) {
         <span className="eyebrow">{listing.operation === "Busco" ? "Yo busco" : listing.category?.name || "Anuncio"}</span>
         <p className="muted listing-detail-location">⌖ {[listing.district, listing.province].filter(Boolean).join(", ") || "Panamá"} <span className="detail-condition">{listingConditionLabel(listing)}</span></p>
 
+        {!closed && listingQuantityLabel(listing) && <p className="listing-quantity">{listingQuantityLabel(listing)}</p>}
         {!closed ? <><a className="primary mobile-detail-contact" href="#seller-contact">{listing.operation === "Busco" ? "Ofrecer una opción" : "Contactar vendedor"}</a><ListingInquiryForm listing={listing} sellerName={sellerName} /></> : null}
 
         <div className="share-actions">
@@ -158,6 +165,7 @@ function ListingMiniWeb({ listing }) {
             </a>
           ) : null}
           <ListingSocialLinks listing={listing} />
+          <DirectContact listing={listing}/>
           <button className="secondary" type="button" onClick={copyLink}>
             {copied ? "Link copiado" : "Copiar link"}
           </button>
@@ -226,6 +234,7 @@ function ListingMiniWeb({ listing }) {
           )}
           <div>
             <h2>{sellerName}</h2>
+            {listing.company ? <p className="muted">Empresa</p> : null}
             {listing.profile?.profession ? <p className="profile-profession">{listing.profile.profession}</p> : null}
             <p className="muted">{listing.profile?.phone || listing.advertiser_phone || "Contacto disponible en el anuncio"}</p>
             {listing.profile?.bio ? <p className="seller-panel-bio">{listing.profile.bio}</p> : null}

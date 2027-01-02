@@ -10,6 +10,7 @@ import { fetchCategoriesWithRetry, readCachedCategories } from "@/lib/categoryCa
 import { findPublishCategoryGroup, getPublishCategoryGroups } from "@/lib/publishCategories";
 import { isPropertyCategory, isServiceCategory as categoryIsService } from "@/lib/catalogSections";
 import { getListingContactLinks } from "@/lib/externalLinks";
+import { parseListingQuantity, quantityEligible } from "@/lib/listingQuantity.mjs";
 
 const DEFAULT_MAX_IMAGES = 5;
 
@@ -49,6 +50,7 @@ const emptyForm = {
   video_url: "",
   expires_at: defaultExpiresAt(),
   featured: false,
+  available_quantity: "",
   responsibility_accepted: false,
   public_contact_consent: false,
   images: []
@@ -213,6 +215,7 @@ export default function PublicarPage() {
   }
 
   const selectedCategory = categories.find((category) => category.id === form.category_id);
+  const canSetQuantity = quantityEligible(form.operation, selectedCategory?.slug);
   const publishCategoryGroups = useMemo(() => getPublishCategoryGroups(categories), [categories]);
   const selectedPublishGroup = findPublishCategoryGroup(publishCategoryGroups, form.category_id);
   const activePublishGroup =
@@ -446,6 +449,8 @@ export default function PublicarPage() {
     setSaving(true);
     setError("");
     setMessage("");
+    const quantity = parseListingQuantity(canSetQuantity ? form.available_quantity : null);
+    if (!quantity.valid) { setSaving(false); setError("Indica una cantidad entera entre 0 y 100000."); return; }
 
     if (!session?.access_token) {
       setSaving(false);
@@ -471,6 +476,7 @@ export default function PublicarPage() {
 
     const payload = {
       ...form,
+      available_quantity: quantity.value,
       bedrooms: isRealEstate && !isLandOrCommercial ? form.bedrooms : "",
       bathrooms: isRealEstate && !isLandOrCommercial ? form.bathrooms : "",
       area_m2: isRealEstate ? form.area_m2 : "",
@@ -851,6 +857,7 @@ export default function PublicarPage() {
 
           {currentStep === 3 ? (
             <div className="step-pane">
+              {canSetQuantity && <label className="field"><span>Unidades disponibles (opcional)</span><input type="number" min="0" max="100000" step="1" value={form.available_quantity} onChange={e=>setForm(current=>({...current,available_quantity:e.target.value}))}/><small>Deja vacío si no deseas mostrar cantidad. Actualízala desde Mis publicaciones cuando vendas.</small></label>}
               <div className="review-card">
               <h2>{editingId ? "Enviar cambios" : "Publicar en PanAvisos"}</h2>
               <p className="muted">Tu anuncio se publicará de inmediato. No se borra lo que llenaste si vuelves atrás.</p>
@@ -864,12 +871,12 @@ export default function PublicarPage() {
                     Confirmo que soy responsable por la información, fotos, precio y condiciones de este anuncio. Entiendo que PanAvisos solo facilita la publicación y el contacto.
                   </span>
                 </label>
-                {form.operation === "Busco" ? (
+                {(
                   <label className="responsibility-check">
                     <input type="checkbox" checked={form.public_contact_consent} onChange={(event) => setForm({ ...form, public_contact_consent: event.target.checked })} />
-                    <span>Autorizo publicar esta búsqueda y mostrar públicamente mi nombre y WhatsApp para que me contacten. Puedo retirar el anuncio desde mi cuenta.</span>
+                    <span>Autorizo mostrar el contacto que indiqué en el anuncio. Los anuncios inmobiliarios requieren iniciar sesión para ver el contacto. Puedo retirar el anuncio desde mi cuenta.</span>
                   </label>
-                ) : null}
+                )}
                 <div className="review-row">
                   <span>Título</span>
                   <strong>{form.title || "Sin título"}</strong>
@@ -1221,6 +1228,7 @@ function listingToForm(listing) {
     video_url: listing.video_url || "",
     expires_at: listing.expires_at ? String(listing.expires_at).slice(0, 10) : defaultExpiresAt(),
     featured: Boolean(listing.featured),
+    available_quantity: listing.available_quantity ?? "",
     responsibility_accepted: listing.responsibility_accepted ?? true,
     public_contact_consent: listing.public_contact_consent ?? false,
     images

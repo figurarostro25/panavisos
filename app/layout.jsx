@@ -5,6 +5,7 @@ import "./seasonal.css";
 import "./contact-links.css";
 import "./catalog-refresh.css";
 import "./panavisos-responsive.css";
+import "./seller-discovery.css";
 import AppearanceClock from "./AppearanceClock";
 import TrafficTracker from "./TrafficTracker";
 

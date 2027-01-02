@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { PUBLIC_LISTING_SELECT, decoratePublicListings } from "@/lib/publicListings";
 
 export const runtime = "nodejs";
 
@@ -15,7 +16,7 @@ export async function GET() {
       supabase.from("categories").select("*").order("sort_order").order("name"),
       supabase
         .from("listings")
-        .select("id,user_id,category_id,title,slug,operation,price,budget_min,budget_max,original_price,discount_percent,province,district,address_reference,property_type,bedrooms,bathrooms,area_m2,land_area_ha,item_condition,requested_category,description,whatsapp,email,website_url,instagram_url,facebook_url,advertiser_name,advertiser_phone,lat,lng,status,featured,expires_at,created_at,updated_at,video_url,category:categories(*),images:listing_images(id,url,position),profile:profiles(id,full_name,phone,avatar_url,profession,website_url,bio,interests)")
+        .select(PUBLIC_LISTING_SELECT)
         .eq("status", "active")
         .or(`expires_at.is.null,expires_at.gte.${now}`)
         .order("featured", { ascending: false })
@@ -51,13 +52,13 @@ export async function GET() {
   return NextResponse.json(
     {
       ...(categoryError ? {} : { categories: categories || [] }),
-      ...(listingError ? {} : { listings: listings || [] }),
+      ...(listingError ? {} : { listings: await decoratePublicListings(listings || [], supabase) }),
       ...(bannerError ? {} : { banners: banners || [] }),
       partial: Boolean(categoryError || listingError || bannerError)
     },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600"
+        "Cache-Control": "no-store"
       }
     }
   );

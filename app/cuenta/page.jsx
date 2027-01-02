@@ -5,6 +5,8 @@ import Link from "next/link";
 import { listingPriceLabel } from "@/lib/format";
 import { completeOAuthRedirect, getSupabaseBrowser } from "@/lib/supabaseBrowser";
 import { getAuthRedirectOrigin } from "@/lib/site";
+import CompanyEditor from "@/app/CompanyEditor";
+import { listingQuantityLabel } from "@/lib/listingQuantity.mjs";
 
 export default function AccountPage() {
   const [session, setSession] = useState(null);
@@ -37,6 +39,7 @@ export default function AccountPage() {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     const nextPath = safeNextPath(urlParams.get("next"));
     const requestedTab = normalizeAccountTab(urlParams.get("tab"));
+
     if (urlParams.get("mode") === "register") setAuthMode("register");
     if (requestedTab) setActiveTab(requestedTab);
     const cameFromOAuth = urlParams.has("code") && !urlParams.get("type");
@@ -522,7 +525,9 @@ export default function AccountPage() {
                 <button className={activeTab === "profile" ? "active" : ""} type="button" onClick={() => selectAccountTab("profile")}>
                   Perfil
                 </button>
+
               </div>
+
               {activeTab === "messages" ? (
                 <section className="my-inquiries-section account-tab-panel" id="mensajes">
                   <div className="section-head compact-head">
@@ -648,6 +653,7 @@ export default function AccountPage() {
                       Guardar datos
                     </button>
                   </form>
+                  <CompanyEditor key={session.user.id} session={session} avatar={profile?.avatar}/>
                 </section>
               ) : null}
               <button className="text-button" type="button" onClick={logout}>
@@ -760,6 +766,7 @@ function normalizeAccountTab(value) {
   if (["mensajes", "messages", "inbox"].includes(text)) return "messages";
   if (["anuncios", "listings", "mis-anuncios"].includes(text)) return "listings";
   if (["perfil", "profile", "contacto"].includes(text)) return "profile";
+  if (["pedidos", "commerce", "compras", "ventas"].includes(text)) return "listings";
   return "";
 }
 
@@ -800,6 +807,7 @@ function AccountListingCard({ listing, onStatusChange }) {
           <p className="muted">{listing.district || "Sin ubicación"}, {listing.province}</p>
         </div>
         <strong>{listingPriceLabel(listing)}</strong>
+        {listingQuantityLabel(listing) && <p className="listing-quantity">{listingQuantityLabel(listing)}</p>}
         <div className="account-listing-actions">
           {listing.slug && !isArchived ? (
             <Link className="secondary" href={`/anuncio/${listing.slug}`}>
